@@ -1,0 +1,39 @@
+# Pre-flight config: everything the tool needs before a run starts.
+name: arithmetic-grpo
+
+tasks: tasks.jsonl                 # id, prompt, reference
+verifier: verifier_leaky.py        # defines score(prompt, completion, reference)
+answer_template: "#### {answer}"   # how a correct final answer is written
+
+# Base-model samples. Either point at an OpenAI-compatible endpoint (vLLM,
+# SGLang, Ollama, a hosted API) ...
+# model:
+#   base_url: http://localhost:8000/v1
+#   name: your-org/your-model
+#   api_key_env: OPENAI_API_KEY
+# sample:
+#   n_prompts: 100
+#
+# ... or give rollouts that were sampled already. This file is simulated.
+rollouts: sample_rollouts.jsonl
+
+# What the trainer will do. Every field is optional; missing fields mean the
+# matching check is reported as skipped.
+plan:
+  algorithm: grpo
+  group_size: 8
+  temperature: 1.0
+  max_tokens: 512
+  loss_normalization: per_sequence   # per_sequence | constant | token
+  advantage_std_norm: true
+  reward_type: verifier              # verifier | judge | rm
+  kl_coef: 0.0
+  # What the inference engine will really sample with. Copy this from the
+  # model's generation_config.json or your server flags.
+  generation_config:
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 20
+    repetition_penalty: 1.05
+
+out: report

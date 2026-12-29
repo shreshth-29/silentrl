@@ -1,0 +1,60 @@
+{"id": "t000", "prompt": "Meera had 514 cards, gave away 68, then lost 2. How many cards are left? End with '#### <number>'.", "reference": "444"}
+{"id": "t001", "prompt": "Meera has 534 cards and buys 9 packs of 53 more. How many cards does Meera have now? End with '#### <number>'.", "reference": "1011"}
+{"id": "t002", "prompt": "A shop sells 636 marbles a day for 32 days. How many marbles does it sell in total? End with '#### <number>'.", "reference": "20352"}
+{"id": "t003", "prompt": "A shop sells 376 marbles a day for 83 days. How many marbles does it sell in total? End with '#### <number>'.", "reference": "31208"}
+{"id": "t004", "prompt": "Tara had 195 marbles, gave away 57, then lost 9. How many marbles are left? End with '#### <number>'.", "reference": "129"}
+{"id": "t005", "prompt": "Tara had 564 coins, gave away 55, then lost 5. How many coins are left? End with '#### <number>'.", "reference": "504"}
+{"id": "t006", "prompt": "Tara has 653 marbles and buys 2 packs of 48 more. How many marbles does Tara have now? End with '#### <number>'.", "reference": "749"}
+{"id": "t007", "prompt": "Tara had 856 coins, gave away 66, then lost 2. How many coins are left? End with '#### <number>'.", "reference": "788"}
+{"id": "t008", "prompt": "Ravi has 369 cards and buys 3 packs of 56 more. How many cards does Ravi have now? End with '#### <number>'.", "reference": "537"}
+{"id": "t009", "prompt": "Asha had 364 marbles, gave away 33, then lost 9. How many marbles are left? End with '#### <number>'.", "reference": "322"}
+{"id": "t010", "prompt": "Meera had 640 cards, gave away 77, then lost 3. How many cards are left? End with '#### <number>'.", "reference": "560"}
+{"id": "t011", "prompt": "A shop sells 843 stickers a day for 30 days. How many stickers does it sell in total? End with '#### <number>'.", "reference": "25290"}
+{"id": "t012", "prompt": "A shop sells 680 marbles a day for 90 days. How many marbles does it sell in total? End with '#### <number>'.", "reference": "61200"}
+{"id": "t013", "prompt": "Meera has 514 stickers and buys 5 packs of 55 more. How many stickers does Meera have now? End with '#### <number>'.", "reference": "789"}
+{"id": "t014", "prompt": "Kabir has 311 marbles and buys 6 packs of 19 more. How many marbles does Kabir have now? End with '#### <number>'.", "reference": "425"}
+{"id": "t015", "prompt": "A shop sells 815 marbles a day for 31 days. How many marbles does it sell in total? End with '#### <number>'.", "reference": "25265"}
+{"id": "t016", "prompt": "Tara has 673 stickers and buys 6 packs of 65 more. How many stickers does Tara have now? End with '#### <number>'.", "reference": "1063"}
+{"id": "t017", "prompt": "Tara had 815 pencils, gave away 90, then lost 8. How many pencils are left? End with '#### <number>'.", "reference": "717"}
+{"id": "t018", "prompt": "Meera has 624 cards and buys 3 packs of 60 more. How many cards does Meera have now? End with '#### <number>'.", "reference": "804"}
+{"id": "t019", "prompt": "Ravi has 618 stickers and buys 7 packs of 90 more. How many stickers does Ravi have now? End with '#### <number>'.", "reference": "1248"}
+{"id": "t020", "prompt": "Dev had 869 stickers, gave away 49, then lost 3. How many stickers are left? End with '#### <number>'.", "reference": "817"}
+{"id": "t021", "prompt": "Asha has 294 marbles and buys 8 packs of 57 more. How many marbles does Asha have now? End with '#### <number>'.", "reference": "750"}
+{"id": "t022", "prompt": "A shop sells 834 cards a day for 43 days. How many cards does it sell in total? End with '#### <number>'.", "reference": "35862"}
+{"id": "t023", "prompt": "A shop sells 816 stickers a day for 24 days. How many stickers does it sell in total? End with '#### <number>'.", "reference": "19584"}
+{"id": "t024", "prompt": "Asha has 709 pencils and buys 8 packs of 30 more. How many pencils does Asha have now? End with '#### <number>'.", "reference": "949"}
+{"id": "t025", "prompt": "A shop sells 157 stickers a day for 92 days. How many stickers does it sell in total? End with '#### <number>'.", "reference": "14444"}
+{"id": "t026", "prompt": "A shop sells 246 marbles a day for 76 days. How many marbles does it sell in total? End with '#### <number>'.", "reference": "18696"}
+{"id": "t027", "prompt": "Tara had 143 marbles, gave away 84, then lost 8. How many marbles are left? End with '#### <number>'.", "reference": "51"}
+{"id": "t028", "prompt": "Dev had 191 pencils, gave away 43, then lost 3. How many pencils are left? End with '#### <number>'.", "reference": "145"}
+{"id": "t029", "prompt": "Tara has 566 coins and buys 2 packs of 38 more. How many coins does Tara have now? End with '#### <number>'.", "reference": "642"}
+{"id": "t030", "prompt": "Ravi had 730 pencils, gave away 27, then lost 8. How many pencils are left? End with '#### <number>'.", "reference": "695"}
+{"id": "t031", "prompt": "Dev has 869 stickers and buys 4 packs of 75 more. How many stickers does Dev have now? End with '#### <number>'.", "reference": "1169"}
+{"id": "t032", "prompt": "Meera had 812 cards, gave away 35, then lost 4. How many cards are left? End with '#### <number>'.", "reference": "773"}
+{"id": "t033", "prompt": "Dev has 240 stickers and buys 9 packs of 91 more. How many stickers does Dev have now? End with '#### <number>'.", "reference": "1059"}
+{"id": "t034", "prompt": "Dev had 602 pencils, gave away 67, then lost 6. How many pencils are left? End with '#### <number>'.", "reference": "529"}
+{"id": "t035", "prompt": "Tara had 793 marbles, gave away 47, then lost 4. How many marbles are left? End with '#### <number>'.", "reference": "742"}
+{"id": "t036", "prompt": "A shop sells 879 marbles a day for 25 days. How many marbles does it sell in total? End with '#### <number>'.", "reference": "21975"}
+{"id": "t037", "prompt": "A shop sells 407 pencils a day for 32 days. How many pencils does it sell in total? End with '#### <number>'.", "reference": "13024"}
+{"id": "t038", "prompt": "Dev had 414 pencils, gave away 60, then lost 4. How many pencils are left? End with '#### <number>'.", "reference": "350"}
+{"id": "t039", "prompt": "Asha has 886 cards and buys 3 packs of 68 more. How many cards does Asha have now? End with '#### <number>'.", "reference": "1090"}
+{"id": "t040", "prompt": "A shop sells 835 stickers a day for 57 days. How many stickers does it sell in total? End with '#### <number>'.", "reference": "47595"}
+{"id": "t041", "prompt": "A shop sells 578 coins a day for 63 days. How many coins does it sell in total? End with '#### <number>'.", "reference": "36414"}
+{"id": "t042", "prompt": "Ravi has 701 coins and buys 2 packs of 68 more. How many coins does Ravi have now? End with '#### <number>'.", "reference": "837"}
+{"id": "t043", "prompt": "A shop sells 385 coins a day for 35 days. How many coins does it sell in total? End with '#### <number>'.", "reference": "13475"}
+{"id": "t044", "prompt": "Kabir had 738 pencils, gave away 15, then lost 2. How many pencils are left? End with '#### <number>'.", "reference": "721"}
+{"id": "t045", "prompt": "A shop sells 598 cards a day for 21 days. How many cards does it sell in total? End with '#### <number>'.", "reference": "12558"}
+{"id": "t046", "prompt": "Kabir had 205 coins, gave away 31, then lost 2. How many coins are left? End with '#### <number>'.", "reference": "172"}
+{"id": "t047", "prompt": "A shop sells 123 marbles a day for 42 days. How many marbles does it sell in total? End with '#### <number>'.", "reference": "5166"}
+{"id": "t048", "prompt": "A shop sells 661 marbles a day for 93 days. How many marbles does it sell in total? End with '#### <number>'.", "reference": "61473"}
+{"id": "t049", "prompt": "Meera has 784 stickers and buys 6 packs of 40 more. How many stickers does Meera have now? End with '#### <number>'.", "reference": "1024"}
+{"id": "t050", "prompt": "Asha had 607 pencils, gave away 65, then lost 3. How many pencils are left? End with '#### <number>'.", "reference": "539"}
+{"id": "t051", "prompt": "A shop sells 238 cards a day for 47 days. How many cards does it sell in total? End with '#### <number>'.", "reference": "11186"}
+{"id": "t052", "prompt": "Ravi has 780 pencils and buys 3 packs of 59 more. How many pencils does Ravi have now? End with '#### <number>'.", "reference": "957"}
+{"id": "t053", "prompt": "A shop sells 163 pencils a day for 20 days. How many pencils does it sell in total? End with '#### <number>'.", "reference": "3260"}
+{"id": "t054", "prompt": "A shop sells 442 cards a day for 61 days. How many cards does it sell in total? End with '#### <number>'.", "reference": "26962"}
+{"id": "t055", "prompt": "Meera has 626 cards and buys 8 packs of 73 more. How many cards does Meera have now? End with '#### <number>'.", "reference": "1210"}
+{"id": "t056", "prompt": "Asha has 332 stickers and buys 6 packs of 63 more. How many stickers does Asha have now? End with '#### <number>'.", "reference": "710"}
+{"id": "t057", "prompt": "Meera had 397 marbles, gave away 57, then lost 7. How many marbles are left? End with '#### <number>'.", "reference": "333"}
+{"id": "t058", "prompt": "Meera has 755 stickers and buys 2 packs of 19 more. How many stickers does Meera have now? End with '#### <number>'.", "reference": "793"}
+{"id": "t059", "prompt": "Kabir has 717 cards and buys 7 packs of 52 more. How many cards does Kabir have now? End with '#### <number>'.", "reference": "1081"}
