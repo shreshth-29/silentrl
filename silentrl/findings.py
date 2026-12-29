@@ -16,6 +16,7 @@ CATEGORIES = {
     "gradient": "The gradient is wrong but training runs",
     "env": "The environment gives false feedback",
     "drift": "Reward improves, the model gets worse elsewhere",
+    "eval": "Before and after training",
 }
 
 SEVERITIES = ("fail", "warn", "info", "pass", "skip")

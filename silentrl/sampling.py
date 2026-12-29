@@ -66,6 +66,17 @@ def sample_tasks(tasks: list[Task], *, workers: int = 8, **kw) -> list[Rollout]:
     return [r for g in groups for r in g]
 
 
+def endpoint_sampler(model: dict, workers: int = 8):
+    """A sampler(tasks, n, temperature, max_tokens) bound to one endpoint."""
+    def sampler(tasks: list[Task], n: int, temperature: float, max_tokens: int) -> list[Rollout]:
+        return sample_tasks(
+            tasks, workers=workers, base_url=model["base_url"], model=model["name"], n=n,
+            temperature=temperature, max_tokens=max_tokens,
+            api_key=api_key_from(model.get("api_key_env")), system=model.get("system"),
+            extra_body=model.get("extra_body"))
+    return sampler
+
+
 def score_rollouts(rollouts: list[Rollout], tasks: list[Task], verifier: SafeVerifier,
                    overwrite: bool = False) -> int:
     """Fill in missing rewards with the verifier. Returns how many were scored.

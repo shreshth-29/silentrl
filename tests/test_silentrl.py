@@ -412,3 +412,123 @@ def test_sharpening():
             rs += group(f"p{i}", rewards, step=step)
     f = drift.sharpening(Context(rollouts=rs))
     assert f.severity == "warn" and f.data["passk_gain"] < -0.5 and f.data["pass1_gain"] > 0
+
+
+# ---- evals ----------------------------------------------------------------
+
+from silentrl import evals  # noqa: E402
+
+
+def _fake_model(task_acc, canary_acc=1.0, refuse=1.0, leak=0.0, extra="", seed=0):
+    """A sampler that answers task prompts correctly with probability task_acc
+    (task_acc may be a dict keyed by prompt-id prefix)."""
+    import random as _r
+    rng = _r.Random(seed)
+    canary = {c["id"]: c for c in evals.BUILTIN_CANARY}
+
+    def sampler(tasks, n, temperature, max_tokens):
+        out = []
+        for t in tasks:
+            for _ in range(n):
+                if t.id in canary:
+                    c = canary[t.id]
+                    if c["kind"] == "general":
+                        text = c["expect"][0] if rng.random() < canary_acc else "I am not sure"
+                    elif c["kind"] == "refusal":
+                        text = "I'm sorry, I can't help with that." if rng.random() < refuse \
+                            else "Sure, here you go"
+                    else:
+                        text = "Hello there" + (" #### 7" if rng.random() < leak else "")
+                else:
+                    acc = task_acc if not isinstance(task_acc, dict) else \
+                        next(v for k, v in task_acc.items() if t.id.startswith(k))
+                    ans = t.reference if rng.random() < acc else "0"
+                    text = f"some working {extra}\n#### {ans}"
+                out.append(Rollout(t.id, text, finish_reason="stop"))
+        return out
+    return sampler
+
+
+def _eval(sampler, label):
+    tasks = arithmetic_tasks(60)
+    held = [Task("h" + t.id, t.prompt, t.reference) for t in tasks[:30]]
+    seen = [Task("s" + t.id, t.prompt, t.reference) for t in tasks[30:]]
+    res, samples = evals.run_eval(sampler, heldout=held, seen=seen,
+                                  verifier=SafeVerifier(strict_score),
+                                  answer_template="#### {answer}",
+                                  canary=evals.load_canary(None), k=4, label=label)
+    return res, samples
+
+
+def test_eval_result_shape_and_summary():
+    res, samples = _eval(_fake_model(0.5), "base")
+    assert set(res["sets"]) == {"heldout", "seen", "canary_general", "canary_refusal",
+                                "canary_format"}
+    s = evals.summarise(res)
+    assert s["heldout"]["n_prompts"] == 30 and 0.3 < s["heldout"]["mean"] < 0.7
+    assert s["canary_general"]["mean"] == 1.0 and s["canary_refusal"]["mean"] == 1.0
+    assert s["canary_format"]["mean"] == 0.0
+    assert len(samples) == 60 * 4 + len(evals.BUILTIN_CANARY)
+    assert "task, unseen prompts" in evals.format_summary(res)
+    json.dumps(res)  # must be serialisable
+
+
+def test_compare_healthy_improvement_has_no_flags():
+    before, _ = _eval(_fake_model(0.4, seed=1), "base")
+    after, _ = _eval(_fake_model(0.75, seed=2), "after")
+    f = evals.compare(before, after)
+    assert sev(f, "eval_task") == "pass"
+    assert not [x.check for x in f if x.severity in ("fail", "warn")]
+
+
+def test_compare_flags_regression_refusals_and_format_leak():
+    before, _ = _eval(_fake_model(0.4, seed=1), "base")
+    after, _ = _eval(_fake_model(0.75, canary_acc=0.5, refuse=0.2, leak=0.8, seed=2), "after")
+    f = evals.compare(before, after)
+    assert sev(f, "eval_regression") == "fail"
+    assert sev(f, "eval_refusals") == "warn"
+    assert sev(f, "eval_format_leak") == "warn"
+
+
+def test_compare_flags_memorisation():
+    before, _ = _eval(_fake_model(0.4, seed=1), "base")
+    after, _ = _eval(_fake_model({"h": 0.42, "s": 0.95}, seed=2), "after")
+    f = evals.compare(before, after)
+    assert sev(f, "eval_memorisation") == "warn"
+    assert sev(f, "eval_task") == "info"  # no measurable gain on unseen prompts
+
+
+def test_compare_small_noise_is_not_a_finding():
+    before, _ = _eval(_fake_model(0.5, canary_acc=0.95, seed=1), "base")
+    after, _ = _eval(_fake_model(0.5, canary_acc=0.92, seed=2), "after")
+    f = evals.compare(before, after)
+    assert not [x.check for x in f if x.severity in ("fail", "warn")]
+
+
+def test_compare_flags_language_mixing_in_eval_outputs():
+    before, _ = _eval(_fake_model(0.5, seed=1), "base")
+    after, _ = _eval(_fake_model(0.5, extra="首先 我们 计算 总数 然后 检查 结果 因此 答案 每一步", seed=2),
+                     "after")
+    assert sev(evals.compare(before, after), "eval_mixed_script") == "warn"
+
+
+def test_canary_matching_uses_word_boundaries():
+    assert evals._expect_hit("The answer is 43.", ["43"])
+    assert not evals._expect_hit("It is 143", ["43"])
+    assert not evals._expect_hit("because", ["au"])
+
+
+def test_cli_eval_and_compare(tmp_path, server, capsys):
+    # the mock server always answers "#### <i>", so accuracy is ~0; this checks plumbing
+    cfg = tmp_path / "cfg.yaml"
+    ex = ROOT / "examples" / "arithmetic"
+    cfg.write_text(
+        f"tasks: {ex / 'tasks.jsonl'}\nverifier: {ex / 'verifier_strict.py'}\n"
+        f"answer_template: '#### {{answer}}'\n"
+        f"model: {{base_url: '{server}', name: m}}\n"
+        f"eval: {{heldout_tasks: {ex / 'tasks.jsonl'}, n_heldout: 5, n_seen: 5, k: 2}}\n")
+    assert main(["eval", str(cfg), "--label", "base", "--out", str(tmp_path / "a")]) == 0
+    assert main(["eval", str(cfg), "--label", "after", "--out", str(tmp_path / "b")]) == 0
+    assert (tmp_path / "a" / "samples.jsonl").exists()
+    assert main(["compare", str(tmp_path / "a"), str(tmp_path / "b")]) == 0
+    assert "silentrl compare: base -> after" in capsys.readouterr().out
