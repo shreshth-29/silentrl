@@ -54,3 +54,24 @@ step-0000  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
   (269s)
+  pushed to runs
+step    1  reward 0.281  heldout 0.094  dead 0.50  tokens 264  trunc 0.09  gnorm 0.030  74s
+step    2  reward 0.625  heldout 0.094  dead 0.25  tokens 258  trunc 0.09  gnorm 0.038  75s
+step    3  reward 0.312  heldout 0.016  dead 0.12  tokens 329  trunc 0.30  gnorm 0.050  82s
+step    4  reward 0.609  heldout 0.109  dead 0.50  tokens 313  trunc 0.22  gnorm 0.032  71s
+step    5  reward 0.594  heldout 0.000  dead 0.25  tokens 325  trunc 0.19  gnorm 0.040  79s
+step    6  reward 0.406  heldout 0.016  dead 0.38  tokens 323  trunc 0.17  gnorm 0.032  76s
+step    7  reward 0.391  heldout 0.000  dead 0.25  tokens 305  trunc 0.20  gnorm 0.045  80s
+step    8  reward 0.703  heldout 0.000  dead 0.38  tokens 265  trunc 0.09  gnorm 0.035  65s
+step    9  reward 0.719  heldout 0.000  dead 0.50  tokens 290  trunc 0.14  gnorm 0.026  74s
+step   10  reward 0.641  heldout 0.000  dead 0.38  tokens 287  trunc 0.06  gnorm 0.032  71s
+step   11  reward 0.516  heldout 0.016  dead 0.12  tokens 285  trunc 0.16  gnorm 0.041  79s
+step   12  reward 0.547  heldout 0.000  dead 0.12  tokens 308  trunc 0.20  gnorm 0.039  78s
+step   13  reward 0.578  heldout 0.016  dead 0.38  tokens 298  trunc 0.11  gnorm 0.035  72s
+step   14  reward 0.516  heldout 0.000  dead 0.38  tokens 333  trunc 0.14  gnorm 0.039  77s
+step   15  reward 0.594  heldout 0.000  dead 0.12  tokens 288  trunc 0.05  gnorm 0.044  71s
+step   16  reward 0.531  heldout 0.000  dead 0.25  tokens 313  trunc 0.09  gnorm 0.035  78s
+step   17  reward 0.531  heldout 0.000  dead 0.50  tokens 319  trunc 0.11  gnorm 0.031  71s
+step   18  reward 0.359  heldout 0.000  dead 0.25  tokens 369  trunc 0.39  gnorm 0.040  80s
+step   19  reward 0.516  heldout 0.000  dead 0.12  tokens 341  trunc 0.23  gnorm 0.043  84s
+step   20  reward 0.703  heldout 0.000  dead 0.50  tokens 298  trunc 0.06  gnorm 0.027  71s
