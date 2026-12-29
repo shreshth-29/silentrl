@@ -145,11 +145,20 @@ def sequence_logprobs(model, tok, prompt_ids: list[list[int]], comp_ids: list[li
         att[i, : len(s)] = 1
         mask[i, len(p) - 1: len(p) - 1 + len(c)] = 1  # logit j predicts token j + 1
     ids, att, mask = ids.to(model.device), att.to(model.device), mask.to(model.device)
-    logits = model(input_ids=ids, attention_mask=att).logits[:, :-1].float()
-    logp = torch.log_softmax(logits, dim=-1)
-    tok_lp = logp.gather(-1, ids[:, 1:].unsqueeze(-1)).squeeze(-1)
-    ent = -(logp.exp() * logp).sum(-1)
-    return (tok_lp * mask).sum(1), ((ent * mask).sum() / mask.sum().clamp(min=1)).item()
+    logits = model(input_ids=ids, attention_mask=att).logits[:, :-1]
+    # Keep only the completion positions before touching the vocabulary axis:
+    # a full (batch, length, vocab) log-softmax does not fit on a 16 GB card.
+    m = mask.bool()
+    sel = logits[m].float()                       # (completion tokens, vocab)
+    tok_lp = -torch.nn.functional.cross_entropy(sel, ids[:, 1:][m], reduction="none")
+    rows = torch.arange(len(seqs), device=ids.device).unsqueeze(1).expand_as(m)[m]
+    lp = torch.zeros(len(seqs), device=ids.device, dtype=tok_lp.dtype).index_add(0, rows, tok_lp)
+    with torch.no_grad():
+        ent = 0.0
+        for chunk in sel.detach().split(128):
+            lg = torch.log_softmax(chunk, dim=-1)
+            ent += float(-(lg.exp() * lg).sum())
+    return lp, ent / max(len(sel), 1)
 
 
 def local_sampler(model, tok, batch: int, neutral: bool = True):
@@ -198,7 +207,7 @@ def main(argv=None) -> int:
     ap.add_argument("--max-new-tokens", type=int, default=320)
     ap.add_argument("--lr", type=float, default=5e-5)
     ap.add_argument("--grad-clip", type=float, default=1.0)
-    ap.add_argument("--train-batch", type=int, default=8, help="sequences per backward pass")
+    ap.add_argument("--train-batch", type=int, default=4, help="sequences per backward pass")
     ap.add_argument("--gen-batch", type=int, default=4, help="prompts per generate call")
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--lora-targets", default="q_proj,k_proj,v_proj,o_proj")
@@ -354,6 +363,8 @@ def main(argv=None) -> int:
         all_rollouts += step_rollouts
 
         # 3. one policy-gradient update
+        if device == "cuda":
+            torch.cuda.empty_cache()
         model.train()
         opt.zero_grad(set_to_none=True)
         n_total = len(step_rollouts)
