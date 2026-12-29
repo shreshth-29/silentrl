@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "silentrl"
+version = "0.2.0"
+description = "Find where RL fine-tuning of language models goes wrong without crashing."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["numpy>=1.24", "pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+silentrl = "silentrl.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["silentrl*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
