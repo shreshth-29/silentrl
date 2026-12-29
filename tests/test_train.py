@@ -97,3 +97,34 @@ def test_sequence_logprobs_match_a_plain_forward_pass(tiny):
         want = sum(logp[len(p[i]) - 1 + j, t] for j, t in enumerate(c[i]))
         assert abs(float(lp[i]) - float(want)) < 1e-4
     assert ent > 0
+
+
+def test_push_run_to_a_local_bare_repo(tmp_path):
+    import gzip
+    import subprocess
+    import grpo
+    bare = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
+    for name, steps in (("clean", 2), ("leaky", 1)):   # two runs sharing one branch
+        run = tmp_path / "runs" / name
+        (run / "evals" / "step-0000").mkdir(parents=True)
+        (run / "evals" / "step-0000" / "eval.json").write_text("{}")
+        (run / "rollouts.jsonl").write_text('{"prompt_id": "a"}\n')
+        (tmp_path / "runs" / f"{name}.log").write_text("log line\n")
+        for s in range(1, steps + 1):
+            (run / "metrics.jsonl").write_text("\n".join(f'{{"step": {i}}}' for i in range(s)))
+            assert grpo.push_run(run, str(bare), "runs", f"{name} step {s}")
+    out = tmp_path / "check"
+    subprocess.run(["git", "clone", "-q", "-b", "runs", str(bare), str(out)], check=True)
+    assert (out / "clean" / "metrics.jsonl").read_text().count("step") == 2
+    assert (out / "clean" / "evals" / "step-0000" / "eval.json").exists()
+    assert (out / "leaky" / "train.log").read_text() == "log line\n"
+    assert gzip.open(out / "clean" / "rollouts.jsonl.gz", "rt").read() == '{"prompt_id": "a"}\n'
+    log = subprocess.run(["git", "log", "--format=%s"], cwd=out, capture_output=True, text=True)
+    assert log.stdout.split() == ["leaky", "step", "1", "clean", "step", "2", "clean", "step", "1"]
+
+
+def test_push_run_without_token_is_a_quiet_no(tmp_path, monkeypatch):
+    import grpo
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    assert grpo.push_run(tmp_path, "someone/repo", "runs", "x") is False

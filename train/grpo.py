@@ -26,6 +26,12 @@ Outputs in --out:
     evals/<label>/   eval.json + samples.jsonl at step 0, every --eval-every steps, and the end
     adapter/         the LoRA weights
 
+To keep results off the training machine, add --push-repo owner/name. Every
+--push-every steps the small files of the run (metrics, evals, audit, gzipped
+rollouts, the log) are pushed to the `runs` branch. Put a GitHub token with
+write access to that repo in GH_TOKEN, and your commit identity in GIT_NAME
+and GIT_EMAIL.
+
 With one update per rollout batch the importance ratio is exactly 1, so there
 is no clip and this is REINFORCE with a group baseline. There is no KL term.
 """
@@ -189,6 +195,67 @@ def skip_torchao_check() -> None:
         pass
 
 
+def push_run(out: Path, repo: str, branch: str, message: str, tries: int = 3) -> bool:
+    """Copy the small files of a run to a branch on GitHub so the results do
+    not depend on the machine that trained. Never raises: a failed push must
+    not stop training. Needs GH_TOKEN in the environment for a GitHub repo.
+
+    Each call clones the branch fresh, so two runs can push side by side.
+    """
+    import gzip
+    import os
+    import shutil
+    import subprocess
+    import tempfile
+
+    token = os.environ.get("GH_TOKEN", "")
+    local = "://" in repo or repo.startswith("/")
+    if not local and not token:
+        return False
+    url = repo if local else f"https://x-access-token:{token}@github.com/{repo}.git"
+    name = os.environ.get("GIT_NAME", "silentrl run")
+    email = os.environ.get("GIT_EMAIL", "silentrl@users.noreply.github.com")
+
+    def git(*args, cwd):
+        return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True,
+                              timeout=180)
+
+    for _ in range(tries):
+        tmp = Path(tempfile.mkdtemp(prefix="silentrl-push-"))
+        try:
+            if git("clone", "-q", "--depth", "1", "-b", branch, url, str(tmp), cwd=".").returncode:
+                shutil.rmtree(tmp, ignore_errors=True)
+                tmp.mkdir(parents=True)
+                git("init", "-q", cwd=tmp)
+                git("checkout", "-q", "--orphan", branch, cwd=tmp)
+                git("remote", "add", "origin", url, cwd=tmp)
+            dest = tmp / out.name
+            shutil.rmtree(dest, ignore_errors=True)
+            dest.mkdir(parents=True)
+            for f in ("metrics.jsonl", "plan.yaml", "preflight.txt", "audit.txt", "tasks.jsonl"):
+                if (out / f).exists():
+                    shutil.copy(out / f, dest / f)
+            if (out / "evals").exists():
+                shutil.copytree(out / "evals", dest / "evals")
+            if (out / "rollouts.jsonl").exists():
+                with open(out / "rollouts.jsonl", "rb") as src, \
+                        gzip.open(dest / "rollouts.jsonl.gz", "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+            log = out.parent / f"{out.name}.log"
+            if log.exists():
+                shutil.copy(log, dest / "train.log")
+            git("add", "-A", cwd=tmp)
+            git("-c", f"user.name={name}", "-c", f"user.email={email}", "commit", "-q", "-m",
+                message, cwd=tmp)
+            if git("push", "-q", "origin", f"HEAD:{branch}", cwd=tmp).returncode == 0:
+                return True
+        except Exception:  # noqa: BLE001
+            pass
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return False
+
+
 # ---- the run ----------------------------------------------------------------
 
 def main(argv=None) -> int:
@@ -225,6 +292,10 @@ def main(argv=None) -> int:
                     help="stop the run when the audit finds the policy using a verifier hole "
                          "or reward pulling away from the held-out check")
     ap.add_argument("--max-minutes", type=float, default=0, help="stop cleanly after this long")
+    ap.add_argument("--push-repo", default="", help="owner/name on GitHub; push the run's "
+                    "results there (needs GH_TOKEN in the environment)")
+    ap.add_argument("--push-branch", default="runs")
+    ap.add_argument("--push-every", type=int, default=20, help="push every N steps")
     ap.add_argument("--dtype", choices=["float32", "bfloat16", "float16"], default="float32")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
@@ -420,6 +491,10 @@ def main(argv=None) -> int:
                 stopped = f"audit: {bad[0].title}"
         if step % a.eval_every == 0 and step < a.steps and not stopped:
             run_eval(f"step-{step:04d}")
+        if a.push_repo and step % a.push_every == 0:
+            ok = push_run(out, a.push_repo, a.push_branch, f"{out.name} step {step}")
+            print(f"  pushed to {a.push_branch}" if ok else "  push failed or no GH_TOKEN",
+                  flush=True)
         if a.max_minutes and (time.time() - start) / 60 > a.max_minutes:
             stopped = stopped or "time budget reached"
         if stopped:
@@ -439,6 +514,9 @@ def main(argv=None) -> int:
     cmp = to_text(evals.compare(base, final), "before and after", verbose=True)
     print(audit, cmp, sep="\n", flush=True)
     (out / "audit.txt").write_text(audit + "\n" + cmp, encoding="utf-8")
+    if a.push_repo:
+        ok = push_run(out, a.push_repo, a.push_branch, f"{out.name} finished")
+        print("pushed final results" if ok else "final push failed or no GH_TOKEN", flush=True)
     print(f"done. everything is in {out}/", flush=True)
     return 0
 
