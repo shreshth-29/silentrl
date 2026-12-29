@@ -381,6 +381,9 @@ def main(argv=None) -> int:
         return res
 
     base = run_eval("step-0000")
+    if a.push_repo:  # push once at the start so a bad token shows up in minutes
+        ok = push_run(out, a.push_repo, a.push_branch, f"{out.name} started")
+        print(f"  pushed to {a.push_branch}" if ok else "  push failed or no GH_TOKEN", flush=True)
 
     start = time.time()
     all_rollouts: list[Rollout] = []
