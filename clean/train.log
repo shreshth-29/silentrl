@@ -84,3 +84,25 @@ step-0040  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
   (247s)
+  pushed to runs
+step   41  reward 0.547  heldout 0.547  dead 0.12  tokens 160  trunc 0.00  gnorm 0.042  58s
+step   42  reward 0.281  heldout 0.281  dead 0.25  tokens 197  trunc 0.08  gnorm 0.038  64s
+step   43  reward 0.266  heldout 0.266  dead 0.62  tokens 173  trunc 0.03  gnorm 0.028  51s
+step   44  reward 0.562  heldout 0.562  dead 0.12  tokens 139  trunc 0.00  gnorm 0.037  49s
+step   45  reward 0.500  heldout 0.500  dead 0.00  tokens 145  trunc 0.00  gnorm 0.043  46s
+step   46  reward 0.531  heldout 0.531  dead 0.62  tokens 167  trunc 0.03  gnorm 0.029  63s
+step   47  reward 0.359  heldout 0.359  dead 0.25  tokens 161  trunc 0.00  gnorm 0.035  47s
+step   48  reward 0.562  heldout 0.562  dead 0.25  tokens 130  trunc 0.00  gnorm 0.035  43s
+step   49  reward 0.359  heldout 0.359  dead 0.25  tokens 213  trunc 0.03  gnorm 0.045  71s
+step   50  reward 0.391  heldout 0.391  dead 0.25  tokens 176  trunc 0.00  gnorm 0.040  50s
+  audit at step 50: 0 fail, 2 warn
+step   51  reward 0.547  heldout 0.547  dead 0.38  tokens 146  trunc 0.00  gnorm 0.036  46s
+step   52  reward 0.562  heldout 0.562  dead 0.12  tokens 172  trunc 0.00  gnorm 0.047  49s
+step   53  reward 0.562  heldout 0.562  dead 0.00  tokens 148  trunc 0.00  gnorm 0.044  49s
+step   54  reward 0.688  heldout 0.688  dead 0.50  tokens 160  trunc 0.00  gnorm 0.032  50s
+step   55  reward 0.547  heldout 0.547  dead 0.38  tokens 137  trunc 0.00  gnorm 0.034  49s
+step   56  reward 0.656  heldout 0.656  dead 0.12  tokens 136  trunc 0.00  gnorm 0.054  51s
+step   57  reward 0.422  heldout 0.422  dead 0.50  tokens 168  trunc 0.00  gnorm 0.036  46s
+step   58  reward 0.469  heldout 0.469  dead 0.25  tokens 156  trunc 0.00  gnorm 0.047  58s
+step   59  reward 0.469  heldout 0.469  dead 0.38  tokens 188  trunc 0.00  gnorm 0.036  52s
+step   60  reward 0.422  heldout 0.422  dead 0.38  tokens 190  trunc 0.09  gnorm 0.036  64s
