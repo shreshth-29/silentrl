@@ -136,3 +136,25 @@ step-0080  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
   (188s)
+  pushed to runs
+step   81  reward 0.625  heldout 0.625  dead 0.25  tokens 148  trunc 0.00  gnorm 0.050  39s
+step   82  reward 0.453  heldout 0.453  dead 0.75  tokens 177  trunc 0.02  gnorm 0.024  48s
+step   83  reward 0.609  heldout 0.609  dead 0.50  tokens 159  trunc 0.03  gnorm 0.048  50s
+step   84  reward 0.688  heldout 0.688  dead 0.25  tokens 158  trunc 0.00  gnorm 0.051  47s
+step   85  reward 0.344  heldout 0.344  dead 0.38  tokens 163  trunc 0.00  gnorm 0.048  45s
+step   86  reward 0.391  heldout 0.391  dead 0.25  tokens 152  trunc 0.00  gnorm 0.044  47s
+step   87  reward 0.516  heldout 0.516  dead 0.12  tokens 139  trunc 0.00  gnorm 0.057  58s
+step   88  reward 0.594  heldout 0.594  dead 0.38  tokens 122  trunc 0.00  gnorm 0.041  44s
+step   89  reward 0.266  heldout 0.266  dead 0.38  tokens 138  trunc 0.00  gnorm 0.045  37s
+step   90  reward 0.609  heldout 0.609  dead 0.62  tokens 132  trunc 0.00  gnorm 0.044  38s
+step   91  reward 0.641  heldout 0.641  dead 0.25  tokens 147  trunc 0.00  gnorm 0.052  55s
+step   92  reward 0.484  heldout 0.484  dead 0.50  tokens 140  trunc 0.02  gnorm 0.037  47s
+step   93  reward 0.391  heldout 0.391  dead 0.50  tokens 161  trunc 0.00  gnorm 0.037  39s
+step   94  reward 0.453  heldout 0.453  dead 0.75  tokens 137  trunc 0.00  gnorm 0.023  35s
+step   95  reward 0.359  heldout 0.359  dead 0.62  tokens 156  trunc 0.00  gnorm 0.046  33s
+step   96  reward 0.422  heldout 0.422  dead 0.12  tokens 138  trunc 0.00  gnorm 0.048  44s
+step   97  reward 0.594  heldout 0.594  dead 0.50  tokens 126  trunc 0.00  gnorm 0.040  32s
+step   98  reward 0.453  heldout 0.453  dead 0.25  tokens 167  trunc 0.00  gnorm 0.050  48s
+step   99  reward 0.375  heldout 0.375  dead 0.12  tokens 175  trunc 0.00  gnorm 0.066  54s
+step  100  reward 0.625  heldout 0.625  dead 0.38  tokens 135  trunc 0.00  gnorm 0.050  37s
+  audit at step 100: 0 fail, 1 warn
