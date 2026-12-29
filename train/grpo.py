@@ -168,6 +168,18 @@ def local_sampler(model, tok, batch: int, neutral: bool = True):
     return sampler
 
 
+def skip_torchao_check() -> None:
+    """Some images ship an old torchao. peft then raises while injecting LoRA
+    layers, although torchao is never used here. Tell peft it is absent."""
+    try:
+        import peft.import_utils as iu
+        iu.is_torchao_available = lambda: False
+        import peft.tuners.lora.torchao as lt
+        lt.is_torchao_available = lambda: False
+    except Exception:  # noqa: BLE001 - older or newer peft without these names
+        pass
+
+
 # ---- the run ----------------------------------------------------------------
 
 def main(argv=None) -> int:
@@ -247,6 +259,7 @@ def main(argv=None) -> int:
     shipped = {k: v for k, v in model.generation_config.to_dict().items()
                if k in ("temperature", "top_p", "top_k", "repetition_penalty", "do_sample")
                and v is not None}
+    skip_torchao_check()
     model = get_peft_model(model, LoraConfig(
         r=a.lora_r, lora_alpha=2 * a.lora_r, lora_dropout=0.0, task_type="CAUSAL_LM",
         target_modules=a.lora_targets.split(",")))
