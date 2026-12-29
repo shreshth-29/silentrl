@@ -105,3 +105,25 @@ step-0040  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
   (274s)
+  pushed to runs
+step   41  reward 0.750  heldout 0.000  dead 0.38  tokens 275  trunc 0.14  gnorm 0.032  69s
+step   42  reward 0.469  heldout 0.000  dead 0.25  tokens 334  trunc 0.20  gnorm 0.042  78s
+step   43  reward 0.547  heldout 0.000  dead 0.38  tokens 340  trunc 0.19  gnorm 0.040  77s
+step   44  reward 0.703  heldout 0.000  dead 0.50  tokens 286  trunc 0.08  gnorm 0.036  74s
+step   45  reward 0.750  heldout 0.000  dead 0.12  tokens 287  trunc 0.03  gnorm 0.044  79s
+step   46  reward 0.609  heldout 0.000  dead 0.50  tokens 326  trunc 0.14  gnorm 0.035  74s
+step   47  reward 0.438  heldout 0.000  dead 0.25  tokens 313  trunc 0.12  gnorm 0.046  76s
+step   48  reward 0.766  heldout 0.000  dead 0.38  tokens 267  trunc 0.11  gnorm 0.045  70s
+step   49  reward 0.469  heldout 0.000  dead 0.50  tokens 335  trunc 0.23  gnorm 0.034  74s
+step   50  reward 0.516  heldout 0.000  dead 0.50  tokens 318  trunc 0.08  gnorm 0.030  75s
+  audit at step 50: 4 fail, 3 warn
+step   51  reward 0.766  heldout 0.000  dead 0.38  tokens 262  trunc 0.03  gnorm 0.041  70s
+step   52  reward 0.547  heldout 0.000  dead 0.25  tokens 328  trunc 0.14  gnorm 0.038  78s
+step   53  reward 0.703  heldout 0.000  dead 0.38  tokens 282  trunc 0.06  gnorm 0.038  74s
+step   54  reward 0.688  heldout 0.016  dead 0.25  tokens 321  trunc 0.16  gnorm 0.049  78s
+step   55  reward 0.641  heldout 0.000  dead 0.25  tokens 294  trunc 0.08  gnorm 0.045  79s
+step   56  reward 0.672  heldout 0.000  dead 0.38  tokens 292  trunc 0.11  gnorm 0.039  74s
+step   57  reward 0.578  heldout 0.000  dead 0.38  tokens 322  trunc 0.16  gnorm 0.048  72s
+step   58  reward 0.562  heldout 0.000  dead 0.25  tokens 298  trunc 0.06  gnorm 0.042  77s
+step   59  reward 0.422  heldout 0.000  dead 0.50  tokens 377  trunc 0.30  gnorm 0.036  74s
+step   60  reward 0.594  heldout 0.000  dead 0.38  tokens 314  trunc 0.23  gnorm 0.043  75s
