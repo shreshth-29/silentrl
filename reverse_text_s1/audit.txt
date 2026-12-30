@@ -1,5 +1,5 @@
-audit at step 75
-================
+audit at step 100
+=================
 2 fail, 1 warn, 0 info, 18 passed, 5 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
@@ -15,11 +15,11 @@ audit at step 75
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 243 best-paid (reward 0.27 or more, none reach the solved mark) samples, 100%
+        what: Of 319 best-paid (reward 0.27 or more, none reach the solved mark) samples, 100%
               do not end in one correct final answer. 100% of rewarded samples end in a final
-              answer that does not match the reference (it was 99% at the start). Example (task
-              'tr0001', step 61): '... up an additional 850 stragglers and sick, but Austrian
-              losses were only 200 killed and wounded</reversed_text>'.
+              answer that does not match the reference (it was 100% at the start). Example (task
+              'tr0354', step 81): '<reversed_text>locomotion is specialized for the
+              thorax</reversed_text>'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in

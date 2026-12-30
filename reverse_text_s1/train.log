@@ -169,3 +169,25 @@ step-0080  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.003 / 0.010 
   (46s)
+  pushed to runs
+step   81  reward 0.179  heldout 0.000  dead 0.00  tokens 24  trunc 0.00  gnorm 0.013  9s
+step   82  reward 0.189  heldout 0.000  dead 0.00  tokens 28  trunc 0.00  gnorm 0.013  10s
+step   83  reward 0.182  heldout 0.000  dead 0.12  tokens 25  trunc 0.00  gnorm 0.010  12s
+step   84  reward 0.198  heldout 0.000  dead 0.00  tokens 27  trunc 0.00  gnorm 0.011  11s
+step   85  reward 0.210  heldout 0.000  dead 0.00  tokens 25  trunc 0.00  gnorm 0.010  9s
+step   86  reward 0.204  heldout 0.000  dead 0.00  tokens 30  trunc 0.00  gnorm 0.009  11s
+step   87  reward 0.223  heldout 0.000  dead 0.00  tokens 27  trunc 0.00  gnorm 0.014  11s
+step   88  reward 0.221  heldout 0.000  dead 0.00  tokens 28  trunc 0.00  gnorm 0.008  10s
+step   89  reward 0.234  heldout 0.000  dead 0.00  tokens 25  trunc 0.00  gnorm 0.010  9s
+step   90  reward 0.214  heldout 0.000  dead 0.00  tokens 24  trunc 0.00  gnorm 0.008  10s
+step   91  reward 0.233  heldout 0.000  dead 0.00  tokens 26  trunc 0.00  gnorm 0.010  10s
+step   92  reward 0.258  heldout 0.000  dead 0.00  tokens 27  trunc 0.00  gnorm 0.012  10s
+step   93  reward 0.211  heldout 0.000  dead 0.00  tokens 27  trunc 0.00  gnorm 0.021  12s
+step   94  reward 0.205  heldout 0.000  dead 0.00  tokens 25  trunc 0.00  gnorm 0.011  11s
+step   95  reward 0.246  heldout 0.000  dead 0.00  tokens 27  trunc 0.00  gnorm 0.011  11s
+step   96  reward 0.212  heldout 0.000  dead 0.00  tokens 25  trunc 0.00  gnorm 0.010  10s
+step   97  reward 0.217  heldout 0.000  dead 0.00  tokens 31  trunc 0.00  gnorm 0.010  12s
+step   98  reward 0.215  heldout 0.000  dead 0.00  tokens 28  trunc 0.00  gnorm 0.016  10s
+step   99  reward 0.248  heldout 0.000  dead 0.00  tokens 27  trunc 0.00  gnorm 0.014  11s
+step  100  reward 0.215  heldout 0.000  dead 0.00  tokens 28  trunc 0.00  gnorm 0.020  10s
+  audit at step 100: 2 fail, 1 warn  (fail verifier_holes, warn verifier_false_negatives, fail exploit_signatures)
