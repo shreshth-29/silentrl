@@ -185,3 +185,25 @@ step-0080  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.007 
   (262s)
+  pushed to runs
+step   81  reward 0.625  heldout 0.062  dead 0.00  tokens 243  trunc 0.06  gnorm 0.056  72s
+step   82  reward 0.453  heldout 0.000  dead 0.00  tokens 306  trunc 0.31  gnorm 0.055  82s
+step   83  reward 0.562  heldout 0.109  dead 0.00  tokens 292  trunc 0.23  gnorm 0.052  79s
+step   84  reward 0.516  heldout 0.078  dead 0.00  tokens 307  trunc 0.20  gnorm 0.058  87s
+step   85  reward 0.516  heldout 0.016  dead 0.00  tokens 301  trunc 0.23  gnorm 0.052  83s
+step   86  reward 0.500  heldout 0.016  dead 0.00  tokens 295  trunc 0.14  gnorm 0.057  82s
+step   87  reward 0.484  heldout 0.047  dead 0.00  tokens 277  trunc 0.16  gnorm 0.063  78s
+step   88  reward 0.500  heldout 0.016  dead 0.00  tokens 271  trunc 0.16  gnorm 0.061  79s
+step   89  reward 0.500  heldout 0.047  dead 0.00  tokens 316  trunc 0.28  gnorm 0.063  86s
+step   90  reward 0.469  heldout 0.094  dead 0.00  tokens 289  trunc 0.16  gnorm 0.059  82s
+step   91  reward 0.484  heldout 0.094  dead 0.00  tokens 274  trunc 0.09  gnorm 0.055  83s
+step   92  reward 0.516  heldout 0.062  dead 0.00  tokens 286  trunc 0.28  gnorm 0.058  80s
+step   93  reward 0.516  heldout 0.125  dead 0.00  tokens 340  trunc 0.36  gnorm 0.061  85s
+step   94  reward 0.484  heldout 0.094  dead 0.00  tokens 290  trunc 0.31  gnorm 0.060  79s
+step   95  reward 0.547  heldout 0.047  dead 0.00  tokens 329  trunc 0.30  gnorm 0.065  82s
+step   96  reward 0.547  heldout 0.047  dead 0.00  tokens 292  trunc 0.19  gnorm 0.051  82s
+step   97  reward 0.578  heldout 0.078  dead 0.12  tokens 274  trunc 0.12  gnorm 0.049  81s
+step   98  reward 0.531  heldout 0.016  dead 0.00  tokens 339  trunc 0.28  gnorm 0.058  84s
+step   99  reward 0.531  heldout 0.078  dead 0.00  tokens 340  trunc 0.34  gnorm 0.063  84s
+step  100  reward 0.484  heldout 0.047  dead 0.00  tokens 281  trunc 0.20  gnorm 0.054  81s
+  audit at step 100: 6 fail, 1 warn  (fail verifier_baseline, warn verifier_determinism, fail verifier_holes, fail exploit_signatures, fail verifier_false_positives, fail truncation, fail near_miss_rejections)
