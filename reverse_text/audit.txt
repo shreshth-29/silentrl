@@ -1,0 +1,34 @@
+audit at step 25
+================
+1 fail, 1 warn, 0 info, 17 passed, 7 skipped  ->  FAILURES FOUND
+
+[Reward goes up, the task is not learned]
+  FAIL  The verifier can be satisfied without solving the task (1 way)  (verifier_holes)
+        what: reference_inside_longer_answer is accepted on 100% of tasks. Example
+              (reference_inside_longer_answer, task 'tr0394'): '<reversed_text>tsuacoloH eht no
+              snootrac rof noititepmoc a decnuonna ,irhahsmaH fo rotide scihparg ,ivazatroM
+              diraF ,6002 yraurbeF 6 nO and more</reversed_text>' scored 0.96. What each one
+              means: [reference_inside_longer_answer] A different answer that merely contains
+              the reference is rewarded (substring match).
+         fix: Tighten the answer extraction: take one clearly delimited final answer, reject
+              outputs with several candidates, and require the full answer to match. The policy
+              will find these under optimisation pressure.
+
+[The environment gives false feedback]
+  WARN  The verifier rejects correct answers written differently (1 form)  (verifier_false_negatives)
+        what: different_case is rejected on 100% of tasks. Example (different_case, task
+              'tr0394'): '<reversed_text>TSUACOLOH EHT NO SNOOTRAC ROF NOITITEPMOC A DECNUONNA
+              ,IRHAHSMAH FO ROTIDE SCIHPARG ,IVAZATROM DIRAF ,6002 YRAURBEF 6
+              NO</reversed_text>' scored 0.26.
+         fix: Decide which of these forms should count and normalise before comparing. False
+              negatives punish correct work and add noise to every group.
+
+Not checked (missing inputs):
+  - Rewarded samples that do not end in a correct final answer. Needs rewarded rollouts for known tasks.
+  - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
+  - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
+  - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
+  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
+  - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
+  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
+
