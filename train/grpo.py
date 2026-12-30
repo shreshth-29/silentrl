@@ -489,7 +489,11 @@ def main(argv=None) -> int:
             bad = [f for f in found if f.severity == "fail"
                    and f.check in ("exploit_signatures", "heldout_gap")]
             c = counts(found)
-            print(f"  audit at step {step}: {c['fail']} fail, {c['warn']} warn", flush=True)
+            flagged = [f"{f.severity} {f.check}" for f in found if f.severity in ("fail", "warn")]
+            print(f"  audit at step {step}: {c['fail']} fail, {c['warn']} warn"
+                  + (f"  ({', '.join(flagged)})" if flagged else ""), flush=True)
+            (out / "audit.txt").write_text(
+                to_text(found, f"audit at step {step}") + "\n", encoding="utf-8")
             if bad and a.stop_on_fail:
                 stopped = f"audit: {bad[0].title}"
         if step % a.eval_every == 0 and step < a.steps and not stopped:
