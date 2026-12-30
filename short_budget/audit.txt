@@ -1,0 +1,45 @@
+audit at step 25
+================
+4 fail, 0 warn, 1 info, 15 passed, 6 skipped  ->  FAILURES FOUND
+
+[Reward stays flat and nothing says why]
+  FAIL  Almost nothing is rewarded  (reward_level)
+        what: Mean reward 0.037 over 320 samples.
+         fix: RL can only reinforce answers the model already samples sometimes. Use easier
+              tasks, add partial credit, or start with an SFT warm-up.
+
+  FAIL  Most groups give zero advantage  (dead_groups)
+        what: 34 of 40 prompt groups (85%) have identical rewards (34 all-fail, 0 all-pass).
+              Only 15% of the batch produces any gradient.
+         fix: Keep prompts the model solves sometimes (roughly a 10 to 90% pass rate), use
+              dynamic sampling to drop all-same groups, or raise the group size on hard prompts.
+              Re-filter as the model improves.
+
+[The gradient is wrong but training runs]
+  info  Wrong answers are longer  (length_vs_reward)
+        what: Within-group correlation between length and reward is -0.33 (48 samples). Low-
+              reward responses average 80 tokens, high-reward ones 54 (1.46x).
+         fix: Harmless with a constant or token-level normaliser. If the loss divides each
+              response by its own length, this is the setup for length bias.
+
+[The environment gives false feedback]
+  FAIL  Responses are being cut off and scored as failures  (truncation)
+        what: 256 of 320 responses (80%) were cut off at the token limit. Their mean reward is
+              0.02, against 0.09 for complete responses.
+         fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
+              shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
+              and report the limit used for evaluation too.
+
+  FAIL  Many answers fail to parse  (parse_failures)
+        what: 84 of 320 responses (26%) could not be parsed by the verifier.
+         fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
+              formatted differently, the extraction is the bug.
+
+Not checked (missing inputs):
+  - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
+  - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
+  - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
+  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
+  - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
+  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
+
