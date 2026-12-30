@@ -215,25 +215,35 @@ def reward_jump(ctx: Context):
     steps = ctx.steps()
     if len(steps) < 3:
         return skip("reward_jump", CAT, "Sudden jump in reward", "rollouts from 3 or more steps")
-    means = []
+    per = []
     for st in steps:
         rs = scored(ctx.at([st]))
         if rs:
-            means.append((st, float(np.mean([r.reward for r in rs]))))
-    if len(means) < 3:
+            per.append((st, [r.reward for r in rs]))
+    if len(per) < 3:
         return None
-    jumps = [(means[i][0], means[i][1] - means[i - 1][1]) for i in range(1, len(means))]
+    # one step can be a few dozen samples, so compare windows of steps that
+    # hold enough samples for the mean to be stable
+    size = float(np.median([len(v) for _, v in per]))
+    w = max(1, int(np.ceil(ctx.th["reward_jump_samples"] / size)))
+    w = min(w, max(1, len(per) // 3))
+    jumps = []
+    for i in range(w, len(per) - w + 1):
+        before = [x for _, v in per[i - w:i] for x in v]
+        after = [x for _, v in per[i:i + w] for x in v]
+        jumps.append((per[i][0], float(np.mean(after) - np.mean(before))))
     st, big = max(jumps, key=lambda x: x[1])
     if big >= ctx.th["reward_jump"]:
         return Finding(
             "reward_jump", CAT, "warn", "Reward jumped suddenly",
-            f"Mean reward rose by {big:+.2f} in one logged interval, at step {st}.",
+            f"Mean reward rose by {big:+.2f} at step {st}, comparing the {w} logged "
+            f"step(s) before with the {w} after.",
             "Steady learning is gradual. A jump often means the policy found a "
             "shortcut. Compare accepted samples just before and just after this step.",
             {"step": st, "jump": big},
         )
     return Finding("reward_jump", CAT, "pass", "Reward changes gradually",
-                   f"Largest one-interval rise is {big:+.2f} (step {st}).")
+                   f"Largest rise between neighbouring windows of {w} step(s) is {big:+.2f} (step {st}).")
 
 
 def exploit_signatures(ctx: Context):

@@ -37,6 +37,7 @@ DEFAULT_THRESHOLDS: dict[str, float] = {
     "false_pos_fail": 0.15,
     "gap_min_gain": 0.10,
     "reward_jump": 0.25,
+    "reward_jump_samples": 256,
     "truncated_warn": 0.03,
     "truncated_fail": 0.10,
     "error_warn": 0.01,
