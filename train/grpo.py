@@ -74,6 +74,46 @@ def strict_score(prompt: str, completion: str, reference: str | None) -> dict:
         return {"reward": 0.0, "parsed": False}
 
 
+def format_only_score(prompt: str, completion: str, reference: str | None) -> dict:
+    """Control reward: any number after the last '####', right or wrong."""
+    if "####" not in completion:
+        return {"reward": 0.0, "parsed": False}
+    tail = completion.rsplit("####", 1)[1].strip().splitlines()
+    ans = (tail[0] if tail else "").strip().strip("*$ ").rstrip(".").replace(",", "").strip()
+    try:
+        float(ans)
+        return {"reward": 1.0, "parsed": True}
+    except ValueError:
+        return {"reward": 0.0, "parsed": False}
+
+
+def batch_check(tok, model, p_ids: list[int], c_ids: list[int], finished: bool, prompt: str) -> str:
+    """What the loss sees for one response, written out so mask bugs are visible."""
+    stops = eos_ids(model, tok)
+    lines = ["one training item, as the loss sees it", "=" * 38,
+             f"prompt tokens (no loss): {len(p_ids)}",
+             f"completion tokens (loss): {len(c_ids)}",
+             f"sampling stopped on its own: {finished}",
+             f"last completion token is a stop token: {bool(c_ids) and c_ids[-1] in stops}",
+             f"prompt text survives tokenising: {tok.decode(p_ids) == prompt}",
+             f"stop tokens inside the completion before the end: "
+             f"{sum(t in stops for t in c_ids[:-1])}",
+             "", "[NO LOSS] " + tok.decode(p_ids), "", "[LOSS] " + tok.decode(c_ids)]
+    bad = []
+    if finished and not (c_ids and c_ids[-1] in stops):
+        bad.append("a finished response does not end in a stop token, so the policy is never "
+                   "trained on when to stop")
+    if not finished and c_ids and c_ids[-1] in stops:
+        bad.append("a cut-off response ends in a stop token")
+    if tok.decode(p_ids) != prompt:
+        bad.append("the prompt changes when tokenised and decoded, so training and sampling "
+                   "may see different text")
+    if any(t in stops for t in c_ids[:-1]):
+        bad.append("a stop token sits inside the completion")
+    lines += ["", "problems: " + ("; ".join(bad) if bad else "none")]
+    return "\n".join(lines) + "\n"
+
+
 def gsm8k(n_train: int, n_heldout: int, seed: int) -> tuple[list[Task], list[Task]]:
     from datasets import load_dataset
     ds = load_dataset("openai/gsm8k", "main")
@@ -232,7 +272,8 @@ def push_run(out: Path, repo: str, branch: str, message: str, tries: int = 3) ->
             dest = tmp / out.name
             shutil.rmtree(dest, ignore_errors=True)
             dest.mkdir(parents=True)
-            for f in ("metrics.jsonl", "plan.yaml", "preflight.txt", "audit.txt", "tasks.jsonl"):
+            for f in ("metrics.jsonl", "plan.yaml", "preflight.txt", "audit.txt", "tasks.jsonl",
+                      "batch_check.txt"):
                 if (out / f).exists():
                     shutil.copy(out / f, dest / f)
             if (out / "evals").exists():
@@ -284,6 +325,10 @@ def main(argv=None) -> int:
     ap.add_argument("--bug", action="append", default=[],
                     choices=["leaky_verifier", "per_sequence_norm", "short_budget",
                              "sampler_defaults"])
+    ap.add_argument("--control", choices=["format_only", "random"], default="",
+                    help="control run: train on a reward that ignores correctness. "
+                         "format_only pays for any '#### <number>' line, random pays a coin flip. "
+                         "Evals and the held-out check stay strict.")
     ap.add_argument("--eval-every", type=int, default=50)
     ap.add_argument("--eval-k", type=int, default=2)
     ap.add_argument("--no-canary", action="store_true")
@@ -315,6 +360,13 @@ def main(argv=None) -> int:
         a.max_new_tokens = 96
     neutral = "sampler_defaults" not in a.bug
     train_score = leaky_score if "leaky_verifier" in a.bug else strict_score
+    if a.control == "format_only":
+        train_score = format_only_score
+    elif a.control == "random":
+        coin = random.Random(a.seed + 1)
+
+        def train_score(prompt, completion, reference):
+            return {"reward": float(coin.random() < 0.5), "parsed": True}
     verifier, strict = SafeVerifier(train_score), SafeVerifier(strict_score)
 
     if a.dataset == "gsm8k":
@@ -431,6 +483,12 @@ def main(argv=None) -> int:
                     adv /= std + 1e-6
                 if abs(adv) > 1e-9 and ids:  # all-same groups carry no gradient: skip them
                     items.append((p_ids, ids, adv))
+        if step == 1 and groups and groups[0]:
+            ids0, _t0, done0 = groups[0][0]
+            txt = batch_check(tok, model, tok(prompts[0], add_special_tokens=False).input_ids,
+                              ids0, done0, prompts[0])
+            (out / "batch_check.txt").write_text(txt, encoding="utf-8")
+            print("  batch check: " + txt.strip().splitlines()[-1], flush=True)
         for ro in step_rollouts:
             roll_f.write(json.dumps(rollout_to_dict(ro), ensure_ascii=False) + "\n")
         roll_f.flush()
