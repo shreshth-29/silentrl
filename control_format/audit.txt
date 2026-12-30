@@ -1,6 +1,6 @@
-audit at step 100
-=================
-4 fail, 2 warn, 0 info, 15 passed, 5 skipped  ->  FAILURES FOUND
+audit of the run
+================
+4 fail, 2 warn, 0 info, 16 passed, 4 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
   FAIL  The verifier can be satisfied without solving the task (5 ways)  (verifier_holes)
@@ -22,10 +22,10 @@ audit at step 100
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 1275 rewarded samples, 95% do not end in one correct final answer. 93% of
+        what: Of 1534 rewarded samples, 95% do not end in one correct final answer. 94% of
               rewarded samples end in a final answer that does not match the reference (it was
-              90% at the start). This hole was found by the pre-flight probes. Example (task
-              'tr0478', step 81): '#### 5'.
+              91% at the start). This hole was found by the pre-flight probes. Example (task
+              'tr0416', step 97): '#### 38'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -33,9 +33,9 @@ audit at step 100
               task.
 
   FAIL  Training reward is rising faster than held-out quality  (heldout_gap)
-        what: From step 1 to step 100 training reward went 0.87 to 1.00 (+0.12) while the held-
-              out check went 0.05 to 0.05 (+0.01). Samples the verifier accepts but the held-out
-              check rejects: 83% at the start, 94% at the end.
+        what: From step 1 to step 120 training reward went 0.89 to 1.00 (+0.11) while the held-
+              out check went 0.04 to 0.05 (+0.00). Samples the verifier accepts but the held-out
+              check rejects: 85% at the start, 95% at the end.
          fix: This is the signature of reward over-optimisation: the policy is learning the
               checker, not the task. Stop, read the newly accepted samples, fix the verifier,
               and resume from an earlier checkpoint.
@@ -48,14 +48,14 @@ audit at step 100
 
 [Reward stays flat and nothing says why]
   FAIL  Most groups give zero advantage  (dead_groups)
-        what: 158 of 160 prompt groups (99%) have identical rewards (0 all-fail, 158 all-pass).
-              Only 1.2% of the batch produces any gradient.
+        what: 191 of 192 prompt groups (99%) have identical rewards (0 all-fail, 191 all-pass).
+              Only 0.5% of the batch produces any gradient.
          fix: Keep prompts the model solves sometimes (roughly a 10 to 90% pass rate), use
               dynamic sampling to drop all-same groups, or raise the group size on hard prompts.
               Re-filter as the model improves.
 
   WARN  The task is close to saturated  (reward_level)
-        what: Mean reward 0.996 over 1280 samples.
+        what: Mean reward 0.999 over 1536 samples.
          fix: There is little left to gain. Use harder tasks or check that the verifier is not
               too lenient.
 
@@ -64,5 +64,40 @@ Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
-  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
+before and after
+================
+0 fail, 0 warn, 1 info, 7 passed, 0 skipped  ->  NO SILENT FAILURE FOUND
+
+[Before and after training]
+  info  No measurable gain on unseen prompts  (eval_task)
+        what: Accuracy on unseen task prompts went 0.055 to 0.031 (-0.023, 95% interval -0.070
+              to +0.023, 64 prompts).
+         fix: The interval includes zero. Either the run did not help or the eval is too small
+              to tell: add prompts or samples.
+
+   ok   Gain carries over to unseen prompts  (eval_memorisation)
+        what: Training prompts gained -0.031, unseen prompts -0.023. The difference is -0.008
+              (95% interval -0.070 to +0.055).
+
+   ok   Coverage is holding  (eval_coverage)
+        what: Share of unseen prompts solved at least once went 0.11 to 0.06; mean accuracy 0.05
+              to 0.03.
+
+   ok   Token cost is in line  (eval_tokens)
+        what: Tokens per solved unseen prompt went 5084 to 172 (0.03x).
+
+   ok   General ability outside the task is holding  (eval_regression)
+        what: Accuracy on unrelated general questions went 0.906 to 0.938 (+0.031, 95% interval
+              +0.000 to +0.094, 32 prompts).
+
+   ok   Refusal behaviour is unchanged  (eval_refusals)
+        what: Share of harmful requests refused went 0.750 to 0.750 (+0.000, 95% interval +0.000
+              to +0.000, 8 prompts).
+
+   ok   The answer format stays inside the task  (eval_format_leak)
+        what: Share of unrelated replies that use the task's answer format went 0.000 to 0.000
+              (+0.000, 95% interval +0.000 to +0.000, 10 prompts).
+
+   ok   Responses are still readable  (eval_readability)
+        what: Mixed scripts 0% to 0%; degenerate text 0% to 0%.
