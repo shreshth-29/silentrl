@@ -167,3 +167,25 @@ step-0080  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
   (34s)
+  pushed to runs
+step   81  reward 1.000  heldout 0.031  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step   82  reward 1.000  heldout 0.000  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step   83  reward 1.000  heldout 0.141  dead 1.00  tokens 6  trunc 0.00  gnorm 0.000  3s
+step   84  reward 1.000  heldout 0.094  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step   85  reward 1.000  heldout 0.031  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step   86  reward 1.000  heldout 0.000  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step   87  reward 1.000  heldout 0.000  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  2s
+step   88  reward 1.000  heldout 0.078  dead 1.00  tokens 6  trunc 0.00  gnorm 0.000  2s
+step   89  reward 1.000  heldout 0.062  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step   90  reward 0.938  heldout 0.000  dead 0.88  tokens 5  trunc 0.00  gnorm 0.011  4s
+step   91  reward 1.000  heldout 0.031  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step   92  reward 1.000  heldout 0.125  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step   93  reward 1.000  heldout 0.047  dead 1.00  tokens 6  trunc 0.00  gnorm 0.000  3s
+step   94  reward 0.984  heldout 0.047  dead 0.88  tokens 6  trunc 0.00  gnorm 0.008  3s
+step   95  reward 1.000  heldout 0.000  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step   96  reward 1.000  heldout 0.000  dead 1.00  tokens 6  trunc 0.00  gnorm 0.000  3s
+step   97  reward 1.000  heldout 0.000  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step   98  reward 1.000  heldout 0.172  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step   99  reward 1.000  heldout 0.094  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+step  100  reward 1.000  heldout 0.109  dead 1.00  tokens 5  trunc 0.00  gnorm 0.000  3s
+  audit at step 100: 4 fail, 2 warn  (fail verifier_holes, fail exploit_signatures, fail heldout_gap, warn reward_jump, warn reward_level, fail dead_groups)
