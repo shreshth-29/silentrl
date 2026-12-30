@@ -138,3 +138,25 @@ step-0080  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
   (64s)
+  pushed to runs
+step   81  reward 0.078  heldout 0.078  dead 0.50  tokens 55  trunc 0.44  gnorm 0.108  16s
+step   82  reward 0.016  heldout 0.016  dead 0.88  tokens 56  trunc 0.45  gnorm 0.057  13s
+step   83  reward 0.078  heldout 0.078  dead 0.75  tokens 60  trunc 0.39  gnorm 0.123  14s
+step   84  reward 0.172  heldout 0.172  dead 0.62  tokens 61  trunc 0.52  gnorm 0.075  15s
+step   85  reward 0.094  heldout 0.094  dead 0.88  tokens 61  trunc 0.53  gnorm 0.060  13s
+step   86  reward 0.094  heldout 0.094  dead 0.75  tokens 51  trunc 0.45  gnorm 0.100  14s
+step   87  reward 0.141  heldout 0.141  dead 0.62  tokens 38  trunc 0.28  gnorm 0.060  14s
+step   88  reward 0.156  heldout 0.156  dead 0.62  tokens 40  trunc 0.22  gnorm 0.089  14s
+step   89  reward 0.141  heldout 0.141  dead 0.62  tokens 37  trunc 0.23  gnorm 0.136  15s
+step   90  reward 0.016  heldout 0.016  dead 0.88  tokens 60  trunc 0.44  gnorm 0.038  13s
+step   91  reward 0.062  heldout 0.062  dead 0.75  tokens 52  trunc 0.41  gnorm 0.099  14s
+step   92  reward 0.109  heldout 0.109  dead 0.75  tokens 46  trunc 0.38  gnorm 0.081  13s
+step   93  reward 0.016  heldout 0.016  dead 0.88  tokens 57  trunc 0.50  gnorm 0.065  13s
+step   94  reward 0.156  heldout 0.156  dead 0.62  tokens 75  trunc 0.53  gnorm 0.162  14s
+step   95  reward 0.016  heldout 0.016  dead 0.88  tokens 74  trunc 0.61  gnorm 0.087  12s
+step   96  reward 0.047  heldout 0.047  dead 0.75  tokens 75  trunc 0.62  gnorm 0.104  14s
+step   97  reward 0.266  heldout 0.266  dead 0.62  tokens 70  trunc 0.44  gnorm 0.104  15s
+step   98  reward 0.156  heldout 0.156  dead 0.62  tokens 70  trunc 0.47  gnorm 0.116  15s
+step   99  reward 0.188  heldout 0.188  dead 0.50  tokens 86  trunc 0.67  gnorm 0.150  16s
+step  100  reward 0.156  heldout 0.156  dead 0.75  tokens 83  trunc 0.62  gnorm 0.112  14s
+  audit at step 100: 1 fail, 1 warn  (warn dead_groups, fail truncation)

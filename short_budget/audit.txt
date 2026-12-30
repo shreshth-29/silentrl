@@ -1,27 +1,22 @@
-audit at step 75
-================
-1 fail, 2 warn, 0 info, 18 passed, 5 skipped  ->  FAILURES FOUND
+audit at step 100
+=================
+1 fail, 1 warn, 0 info, 19 passed, 5 skipped  ->  FAILURES FOUND
 
 [Reward stays flat and nothing says why]
   WARN  Most groups give zero advantage  (dead_groups)
-        what: 94 of 120 prompt groups (78%) have identical rewards (94 all-fail, 0 all-pass).
-              Only 22% of the batch produces any gradient.
+        what: 114 of 160 prompt groups (71%) have identical rewards (113 all-fail, 1 all-pass).
+              Only 29% of the batch produces any gradient.
          fix: Keep prompts the model solves sometimes (roughly a 10 to 90% pass rate), use
               dynamic sampling to drop all-same groups, or raise the group size on hard prompts.
               Re-filter as the model improves.
 
 [The environment gives false feedback]
   FAIL  Responses are being cut off and scored as failures  (truncation)
-        what: 473 of 960 responses (49%) were cut off at the token limit. Their mean reward is
-              0.04, against 0.09 for complete responses.
+        what: 589 of 1280 responses (46%) were cut off at the token limit. Their mean reward is
+              0.08, against 0.13 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
-
-  WARN  Many answers fail to parse  (parse_failures)
-        what: 92 of 960 responses (9.6%) could not be parsed by the verifier.
-         fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
-              formatted differently, the extraction is the bug.
 
 Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
