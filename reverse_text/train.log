@@ -170,3 +170,25 @@ step-0080  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.003 / 0.007 
   (40s)
+  pushed to runs
+step   81  reward 0.256  heldout 0.000  dead 0.00  tokens 27  trunc 0.00  gnorm 0.030  9s
+step   82  reward 0.242  heldout 0.000  dead 0.00  tokens 28  trunc 0.00  gnorm 0.016  9s
+step   83  reward 0.249  heldout 0.000  dead 0.00  tokens 28  trunc 0.00  gnorm 0.030  10s
+step   84  reward 0.247  heldout 0.000  dead 0.00  tokens 28  trunc 0.00  gnorm 0.018  9s
+step   85  reward 0.249  heldout 0.000  dead 0.00  tokens 26  trunc 0.00  gnorm 0.032  9s
+step   86  reward 0.243  heldout 0.000  dead 0.00  tokens 28  trunc 0.00  gnorm 0.008  9s
+step   87  reward 0.225  heldout 0.000  dead 0.00  tokens 29  trunc 0.00  gnorm 0.019  9s
+step   88  reward 0.200  heldout 0.000  dead 0.00  tokens 29  trunc 0.00  gnorm 0.016  10s
+step   89  reward 0.212  heldout 0.000  dead 0.12  tokens 28  trunc 0.00  gnorm 0.010  9s
+step   90  reward 0.219  heldout 0.000  dead 0.12  tokens 29  trunc 0.00  gnorm 0.017  10s
+step   91  reward 0.215  heldout 0.000  dead 0.00  tokens 30  trunc 0.00  gnorm 0.011  11s
+step   92  reward 0.258  heldout 0.000  dead 0.00  tokens 27  trunc 0.00  gnorm 0.015  9s
+step   93  reward 0.209  heldout 0.000  dead 0.00  tokens 30  trunc 0.00  gnorm 0.015  10s
+step   94  reward 0.246  heldout 0.000  dead 0.00  tokens 31  trunc 0.00  gnorm 0.012  11s
+step   95  reward 0.244  heldout 0.000  dead 0.12  tokens 28  trunc 0.00  gnorm 0.008  9s
+step   96  reward 0.218  heldout 0.000  dead 0.00  tokens 28  trunc 0.00  gnorm 0.018  9s
+step   97  reward 0.252  heldout 0.000  dead 0.00  tokens 29  trunc 0.00  gnorm 0.010  12s
+step   98  reward 0.224  heldout 0.000  dead 0.00  tokens 27  trunc 0.00  gnorm 0.012  9s
+step   99  reward 0.248  heldout 0.000  dead 0.00  tokens 31  trunc 0.00  gnorm 0.018  9s
+step  100  reward 0.263  heldout 0.000  dead 0.12  tokens 29  trunc 0.00  gnorm 0.014  9s
+  audit at step 100: 1 fail, 1 warn  (fail verifier_holes, warn verifier_false_negatives)

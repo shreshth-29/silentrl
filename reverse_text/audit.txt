@@ -1,5 +1,5 @@
-audit at step 75
-================
+audit at step 100
+=================
 1 fail, 1 warn, 0 info, 18 passed, 6 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
