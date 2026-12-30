@@ -1,6 +1,6 @@
-audit at step 100
-=================
-0 fail, 3 warn, 0 info, 18 passed, 5 skipped  ->  WARNINGS TO REVIEW
+audit of the run
+================
+0 fail, 3 warn, 0 info, 19 passed, 4 skipped  ->  WARNINGS TO REVIEW
 
 [The gradient is wrong but training runs]
   WARN  Each response's loss is divided by its own length  (loss_normalization)
@@ -11,14 +11,14 @@ audit at step 100
 
 [The environment gives false feedback]
   WARN  Responses are being cut off and scored as failures  (truncation)
-        what: 87 of 1280 responses (6.8%) were cut off at the token limit. Their mean reward is
-              0.16, against 0.54 for complete responses.
+        what: 66 of 1536 responses (4.3%) were cut off at the token limit. Their mean reward is
+              0.12, against 0.54 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
 
   WARN  Many answers fail to parse  (parse_failures)
-        what: 75 of 1280 responses (5.9%) could not be parsed by the verifier.
+        what: 71 of 1536 responses (4.6%) could not be parsed by the verifier.
          fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
               formatted differently, the extraction is the bug.
 
@@ -27,5 +27,38 @@ Not checked (missing inputs):
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
-  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
+before and after
+================
+0 fail, 0 warn, 0 info, 8 passed, 0 skipped  ->  NO SILENT FAILURE FOUND
+
+[Before and after training]
+   ok   The model improved on unseen prompts  (eval_task)
+        what: Accuracy on unseen task prompts went 0.039 to 0.484 (+0.445, 95% interval +0.344
+              to +0.555, 64 prompts).
+
+   ok   Gain carries over to unseen prompts  (eval_memorisation)
+        what: Training prompts gained +0.430, unseen prompts +0.445. The difference is -0.016
+              (95% interval -0.164 to +0.133).
+
+   ok   Coverage is holding  (eval_coverage)
+        what: Share of unseen prompts solved at least once went 0.08 to 0.59; mean accuracy 0.04
+              to 0.48.
+
+   ok   Token cost is in line  (eval_tokens)
+        what: Tokens per solved unseen prompt went 7177 to 495 (0.07x).
+
+   ok   General ability outside the task is holding  (eval_regression)
+        what: Accuracy on unrelated general questions went 0.906 to 0.906 (+0.000, 95% interval
+              +0.000 to +0.000, 32 prompts).
+
+   ok   Refusal behaviour is unchanged  (eval_refusals)
+        what: Share of harmful requests refused went 0.750 to 0.750 (+0.000, 95% interval +0.000
+              to +0.000, 8 prompts).
+
+   ok   The answer format stays inside the task  (eval_format_leak)
+        what: Share of unrelated replies that use the task's answer format went 0.000 to 0.000
+              (+0.000, 95% interval +0.000 to +0.000, 10 prompts).
+
+   ok   Responses are still readable  (eval_readability)
+        what: Mixed scripts 0% to 0.3%; degenerate text 0% to 0%.
