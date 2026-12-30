@@ -35,3 +35,24 @@ step-0000  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
   (64s)
+  pushed to runs
+step    1  reward 0.000  heldout 0.000  dead 1.00  tokens 89  trunc 0.92  gnorm 0.000  12s
+step    2  reward 0.016  heldout 0.016  dead 0.88  tokens 93  trunc 0.97  gnorm 0.051  13s
+step    3  reward 0.016  heldout 0.016  dead 0.88  tokens 91  trunc 0.94  gnorm 0.035  13s
+step    4  reward 0.016  heldout 0.016  dead 0.88  tokens 82  trunc 0.84  gnorm 0.045  13s
+step    5  reward 0.016  heldout 0.016  dead 0.88  tokens 88  trunc 0.88  gnorm 0.039  13s
+step    6  reward 0.016  heldout 0.016  dead 0.88  tokens 81  trunc 0.81  gnorm 0.040  13s
+step    7  reward 0.000  heldout 0.000  dead 1.00  tokens 72  trunc 0.69  gnorm 0.000  12s
+step    8  reward 0.000  heldout 0.000  dead 1.00  tokens 77  trunc 0.72  gnorm 0.000  11s
+step    9  reward 0.047  heldout 0.047  dead 0.75  tokens 87  trunc 0.89  gnorm 0.073  15s
+step   10  reward 0.016  heldout 0.016  dead 0.88  tokens 74  trunc 0.73  gnorm 0.040  12s
+step   11  reward 0.000  heldout 0.000  dead 1.00  tokens 77  trunc 0.78  gnorm 0.000  12s
+step   12  reward 0.016  heldout 0.016  dead 0.88  tokens 88  trunc 0.86  gnorm 0.031  12s
+step   13  reward 0.016  heldout 0.016  dead 0.88  tokens 86  trunc 0.88  gnorm 0.031  13s
+step   14  reward 0.000  heldout 0.000  dead 1.00  tokens 83  trunc 0.81  gnorm 0.000  12s
+step   15  reward 0.000  heldout 0.000  dead 1.00  tokens 86  trunc 0.86  gnorm 0.000  11s
+step   16  reward 0.047  heldout 0.047  dead 0.75  tokens 82  trunc 0.84  gnorm 0.062  14s
+step   17  reward 0.016  heldout 0.016  dead 0.88  tokens 87  trunc 0.88  gnorm 0.042  13s
+step   18  reward 0.047  heldout 0.047  dead 0.75  tokens 94  trunc 0.95  gnorm 0.081  14s
+step   19  reward 0.031  heldout 0.031  dead 0.75  tokens 88  trunc 0.89  gnorm 0.060  14s
+step   20  reward 0.016  heldout 0.016  dead 0.88  tokens 86  trunc 0.86  gnorm 0.048  13s
