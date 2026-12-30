@@ -1,0 +1,21 @@
+one training item, as the loss sees it
+======================================
+prompt tokens (no loss): 72
+completion tokens (loss): 35
+sampling stopped on its own: True
+last completion token is a stop token: True
+prompt text survives tokenising: True
+stop tokens inside the completion before the end: 0
+
+[NO LOSS] <|im_start|>system
+You are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Reverse the text character-by-character. Put your answer in <reversed_text> tags.
+
+Further finds from the New Stone Age have been potsherds from the Linear Pottery culture and the Rössen culture<|im_end|>
+<|im_start|>assistant
+
+
+[LOSS] <reversed_text>From the New Stone Age have been found potsherds from the Linear Pottery culture and the Rössen culture</reversed_text><|im_end|>
+
+problems: none
