@@ -1,8 +1,15 @@
-audit at step 50
+audit at step 75
 ================
-1 fail, 2 warn, 0 info, 17 passed, 6 skipped  ->  FAILURES FOUND
+0 fail, 4 warn, 0 info, 17 passed, 5 skipped  ->  WARNINGS TO REVIEW
 
 [The gradient is wrong but training runs]
+  WARN  Wrong answers are longer and the loss divides by length  (length_vs_reward)
+        what: Within-group correlation between length and reward is -0.20 (640 samples). Low-
+              reward responses average 291 tokens, high-reward ones 232 (1.25x).
+         fix: With a per-sequence 1/T, each token of a long wrong answer is pushed down less
+              than each token of a short one, so wrong answers grow. Normalise by a constant
+              (Dr. GRPO) or average over all tokens (DAPO).
+
   WARN  Each response's loss is divided by its own length  (loss_normalization)
         what: plan.loss_normalization is per_sequence. A 1000-token wrong answer is pushed down
               ten times less per token than a 100-token one.
@@ -10,23 +17,22 @@ audit at step 50
               Watch the length of wrong answers either way.
 
 [The environment gives false feedback]
-  FAIL  Many answers fail to parse  (parse_failures)
-        what: 80 of 640 responses (12%) could not be parsed by the verifier.
-         fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
-              formatted differently, the extraction is the bug.
-
   WARN  Responses are being cut off and scored as failures  (truncation)
-        what: 35 of 640 responses (5.5%) were cut off at the token limit. Their mean reward is
-              0.06, against 0.46 for complete responses.
+        what: 73 of 960 responses (7.6%) were cut off at the token limit. Their mean reward is
+              0.04, against 0.55 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
+
+  WARN  Many answers fail to parse  (parse_failures)
+        what: 79 of 960 responses (8.2%) could not be parsed by the verifier.
+         fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
+              formatted differently, the extraction is the bug.
 
 Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
-  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
   - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
