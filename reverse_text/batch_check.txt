@@ -1,0 +1,24 @@
+one training item, as the loss sees it
+======================================
+prompt tokens (no loss): 74
+completion tokens (loss): 49
+sampling stopped on its own: True
+last completion token is a stop token: True
+prompt text survives tokenising: True
+stop tokens inside the completion before the end: 0
+
+[NO LOSS] <|im_start|>system
+You are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Reverse the text character-by-character. Put your answer in <reversed_text> tags.
+
+With support from Graham Burgess (78), Botham laid into the Notts bowling and scored an impressive 167 not out<|im_end|>
+<|im_start|>assistant
+
+
+[LOSS] <reversed_text>
+ctot processed
+By Graham Burgess (78)
+cs ; Botham laid ; into the ; Notts ; bowling ; and ; scored ; an ; impressive ; 167 ; not ; out ; .<|im_end|>
+
+problems: none

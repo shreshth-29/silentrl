@@ -66,3 +66,25 @@ step-0000  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.020 / 0.088 
   (69s)
+  pushed to runs
+  batch check: problems: none
+step    1  reward 0.037  heldout 0.000  dead 0.25  tokens 42  trunc 0.11  gnorm 0.025  18s
+step    2  reward 0.059  heldout 0.000  dead 0.12  tokens 30  trunc 0.02  gnorm 0.024  15s
+step    3  reward 0.135  heldout 0.000  dead 0.00  tokens 40  trunc 0.06  gnorm 0.033  18s
+step    4  reward 0.125  heldout 0.000  dead 0.00  tokens 44  trunc 0.06  gnorm 0.028  19s
+step    5  reward 0.172  heldout 0.000  dead 0.00  tokens 28  trunc 0.00  gnorm 0.033  12s
+step    6  reward 0.180  heldout 0.000  dead 0.12  tokens 31  trunc 0.02  gnorm 0.023  16s
+step    7  reward 0.130  heldout 0.000  dead 0.00  tokens 35  trunc 0.02  gnorm 0.016  16s
+step    8  reward 0.178  heldout 0.000  dead 0.00  tokens 30  trunc 0.00  gnorm 0.020  12s
+step    9  reward 0.171  heldout 0.000  dead 0.00  tokens 33  trunc 0.02  gnorm 0.029  15s
+step   10  reward 0.172  heldout 0.000  dead 0.00  tokens 31  trunc 0.00  gnorm 0.021  13s
+step   11  reward 0.206  heldout 0.000  dead 0.00  tokens 35  trunc 0.02  gnorm 0.025  17s
+step   12  reward 0.181  heldout 0.000  dead 0.00  tokens 35  trunc 0.05  gnorm 0.016  18s
+step   13  reward 0.207  heldout 0.000  dead 0.00  tokens 32  trunc 0.03  gnorm 0.022  19s
+step   14  reward 0.165  heldout 0.000  dead 0.00  tokens 28  trunc 0.00  gnorm 0.009  11s
+step   15  reward 0.125  heldout 0.000  dead 0.00  tokens 36  trunc 0.03  gnorm 0.014  19s
+step   16  reward 0.206  heldout 0.000  dead 0.00  tokens 30  trunc 0.03  gnorm 0.017  19s
+step   17  reward 0.199  heldout 0.000  dead 0.00  tokens 32  trunc 0.00  gnorm 0.013  16s
+step   18  reward 0.191  heldout 0.000  dead 0.00  tokens 31  trunc 0.00  gnorm 0.009  11s
+step   19  reward 0.189  heldout 0.000  dead 0.00  tokens 34  trunc 0.02  gnorm 0.020  18s
+step   20  reward 0.190  heldout 0.000  dead 0.12  tokens 27  trunc 0.00  gnorm 0.005  8s
