@@ -160,3 +160,24 @@ step   98  reward 0.156  heldout 0.156  dead 0.62  tokens 70  trunc 0.47  gnorm 
 step   99  reward 0.188  heldout 0.188  dead 0.50  tokens 86  trunc 0.67  gnorm 0.150  16s
 step  100  reward 0.156  heldout 0.156  dead 0.75  tokens 83  trunc 0.62  gnorm 0.112  14s
   audit at step 100: 1 fail, 1 warn  (warn dead_groups, fail truncation)
+  pushed to runs
+step  101  reward 0.156  heldout 0.156  dead 0.50  tokens 85  trunc 0.70  gnorm 0.181  16s
+step  102  reward 0.125  heldout 0.125  dead 0.38  tokens 86  trunc 0.70  gnorm 0.169  17s
+step  103  reward 0.188  heldout 0.188  dead 0.38  tokens 76  trunc 0.55  gnorm 0.216  17s
+step  104  reward 0.172  heldout 0.172  dead 0.50  tokens 79  trunc 0.58  gnorm 0.166  16s
+step  105  reward 0.031  heldout 0.031  dead 0.88  tokens 92  trunc 0.84  gnorm 0.099  13s
+step  106  reward 0.125  heldout 0.125  dead 0.50  tokens 88  trunc 0.83  gnorm 0.135  16s
+step  107  reward 0.234  heldout 0.234  dead 0.25  tokens 91  trunc 0.70  gnorm 0.195  18s
+step  108  reward 0.172  heldout 0.172  dead 0.38  tokens 84  trunc 0.69  gnorm 0.292  18s
+step  109  reward 0.266  heldout 0.266  dead 0.62  tokens 82  trunc 0.66  gnorm 0.241  15s
+step  110  reward 0.047  heldout 0.047  dead 0.75  tokens 84  trunc 0.69  gnorm 0.152  14s
+step  111  reward 0.266  heldout 0.266  dead 0.38  tokens 84  trunc 0.59  gnorm 0.208  17s
+step  112  reward 0.500  heldout 0.500  dead 0.12  tokens 80  trunc 0.30  gnorm 0.266  19s
+step  113  reward 0.109  heldout 0.109  dead 0.62  tokens 87  trunc 0.75  gnorm 0.156  15s
+step  114  reward 0.125  heldout 0.125  dead 0.62  tokens 88  trunc 0.72  gnorm 0.172  15s
+step  115  reward 0.047  heldout 0.047  dead 0.75  tokens 88  trunc 0.67  gnorm 0.114  14s
+step  116  reward 0.109  heldout 0.109  dead 0.62  tokens 88  trunc 0.67  gnorm 0.116  15s
+step  117  reward 0.328  heldout 0.328  dead 0.12  tokens 82  trunc 0.45  gnorm 0.270  19s
+step  118  reward 0.062  heldout 0.062  dead 0.62  tokens 84  trunc 0.66  gnorm 0.136  16s
+step  119  reward 0.172  heldout 0.172  dead 0.50  tokens 82  trunc 0.38  gnorm 0.212  16s
+step  120  reward 0.141  heldout 0.141  dead 0.50  tokens 81  trunc 0.48  gnorm 0.166  16s
