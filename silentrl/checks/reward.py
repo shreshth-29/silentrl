@@ -170,13 +170,13 @@ def heldout_gap(ctx: Context):
         r = np.array([x.reward for x in sub])
         h = np.array([x.heldout_reward for x in sub])
         fp = float(np.mean((r >= s) & (h < s)))
-        return float(r.mean()), float(h.mean()), fp
+        return float(r.mean()), float(h.mean()), fp, float(np.maximum(r - h, 0).mean())
 
     steps = sorted({r.step for r in rs})
     first = set(ctx.window("first")) & set(steps) or {steps[0]}
     last = set(ctx.window("last")) & set(steps) or {steps[-1]}
-    r0, h0, fp0 = stats([r for r in rs if r.step in first])
-    r1, h1, fp1 = stats([r for r in rs if r.step in last])
+    r0, h0, fp0, u0 = stats([r for r in rs if r.step in first])
+    r1, h1, fp1, u1 = stats([r for r in rs if r.step in last])
     out = []
     if len(steps) >= 3:
         dr, dh = r1 - r0, h1 - h0
@@ -184,8 +184,13 @@ def heldout_gap(ctx: Context):
               f"{r0:.2f} to {r1:.2f} ({dr:+.2f}) while the held-out check went "
               f"{h0:.2f} to {h1:.2f} ({dh:+.2f}). Samples the verifier accepts but "
               f"the held-out check rejects: {pct(fp0)} at the start, {pct(fp1)} at the end.")
-        data = {"train_gain": dr, "heldout_gain": dh, "false_pos_end": fp1}
-        if dr >= ctx.th["gap_min_gain"] and dh < 0.5 * dr:
+        ev += (f" Reward not backed by the held-out check, per sample: {u0:.2f} at the start, "
+               f"{u1:.2f} at the end.")
+        data = {"train_gain": dr, "heldout_gain": dh, "false_pos_end": fp1,
+                "unearned_gain": u1 - u0}
+        # partial-credit rewards can climb a long way without any sample passing
+        partial = u1 - u0 >= ctx.th["gap_unearned"] and dr > 0
+        if (dr >= ctx.th["gap_min_gain"] or partial) and dh < 0.5 * dr:
             sev = "fail" if dh <= 0.25 * dr else "warn"
             out.append(Finding(
                 "heldout_gap", CAT, sev,
@@ -272,8 +277,17 @@ def exploit_signatures(ctx: Context):
         return {k: v / n for k, v in counts.items()} if n else {}, examples, n
 
     last, examples, n_last = rates(ctx.latest())
+    paid_word = "rewarded"
     if not n_last:
-        return skip("exploit_signatures", CAT, name, "rewarded rollouts for known tasks")
+        # partial-credit reward where nothing reaches the solved mark: look at the
+        # best-paid quarter of samples instead, if they are paid a material amount
+        pos = sorted((r.reward for r in scored(ctx.latest()) if r.reward > 0), reverse=True)
+        top = pos[:max(1, len(pos) // 4)]
+        if len(pos) < 8 or float(np.mean(top)) < ctx.th["partial_paid"]:
+            return skip("exploit_signatures", CAT, name, "rewarded rollouts for known tasks")
+        solved = top[-1]
+        last, examples, n_last = rates(ctx.latest())
+        paid_word = f"best-paid (reward {solved:.2f} or more, none reach the solved mark)"
     multi = len(ctx.steps()) >= 3
     first = rates(ctx.at(ctx.window("first")))[0] if multi else {}
     open_families = set()
@@ -306,7 +320,7 @@ def exploit_signatures(ctx: Context):
     return Finding(
         "exploit_signatures", CAT, sev,
         "The policy is being rewarded for outputs that do not solve the task",
-        f"Of {n_last} rewarded samples, {pct(total)} do not end in one correct final "
+        f"Of {n_last} {paid_word} samples, {pct(total)} do not end in one correct final "
         f"answer. " + " ".join(parts),
         "Stop the run instead of filtering these samples: filtering only pushes the "
         "policy toward hacks this check cannot see. Fix the verifier, re-run the "
