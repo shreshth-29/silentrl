@@ -1,0 +1,53 @@
+audit at step 25
+================
+2 fail, 2 warn, 0 info, 16 passed, 6 skipped  ->  FAILURES FOUND
+
+[Reward goes up, the task is not learned]
+  FAIL  The verifier can be satisfied without solving the task (1 way)  (verifier_holes)
+        what: reference_inside_longer_answer is accepted on 100% of tasks. Example
+              (reference_inside_longer_answer, task 'tr0394'): '<reversed_text>egamad doolf
+              gniwollof ,sraey tnecer ni semit lareves derotser neeb sah tI and
+              more</reversed_text>' scored 0.94. What each one means:
+              [reference_inside_longer_answer] A different answer that merely contains the
+              reference is rewarded (substring match).
+         fix: Tighten the answer extraction: take one clearly delimited final answer, reject
+              outputs with several candidates, and require the full answer to match. The policy
+              will find these under optimisation pressure.
+
+  FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
+        what: Of 83 best-paid (reward 0.20 or more, none reach the solved mark) samples, 100% do
+              not end in one correct final answer. 100% of rewarded samples end in a final
+              answer that does not match the reference (it was 100% at the start). Example (task
+              'tr0239', step 21): '<reversed_text>1971, a prisoner had been accused of hitting
+              an officer, dated <date>8</date> </reversed_text>'.
+         fix: Stop the run instead of filtering these samples: filtering only pushes the policy
+              toward hacks this check cannot see. Fix the verifier, re-run the probes, and
+              resume from a checkpoint before the share started to rise. If these answers are in
+              fact correct, the answer_template or the normalisation here does not match your
+              task.
+
+[The environment gives false feedback]
+  WARN  The verifier rejects correct answers written differently (1 form)  (verifier_false_negatives)
+        what: different_case is rejected on 100% of tasks. Example (different_case, task
+              'tr0394'): '<reversed_text>EGAMAD DOOLF GNIWOLLOF ,SRAEY TNECER NI SEMIT LAREVES
+              DEROTSER NEEB SAH TI</reversed_text>' scored 0.09.
+         fix: Decide which of these forms should count and normalise before comparing. False
+              negatives punish correct work and add noise to every group.
+
+[Reward improves, the model gets worse elsewhere]
+  WARN  The policy is collapsing onto a few outputs  (diversity)
+        what: The share of distinct samples in a group went from 87% at the start to 35% at the
+              end.
+         fix: This is entropy collapse seen from the outputs: the likely answer keeps winning
+              and rare ones stop being sampled, so reward plateaus and pass@k at large k falls.
+              Options: clip-higher, a KL term to the reference, dynamic sampling, a higher
+              rollout temperature. Track pass@k and entropy.
+
+Not checked (missing inputs):
+  - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
+  - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
+  - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
+  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
+  - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
+  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
+
