@@ -1,0 +1,52 @@
+args:
+  audit_every: 25
+  bug: &id001 []
+  control: ''
+  dataset: reverse_text
+  dtype: float32
+  eval_every: 40
+  eval_k: 2
+  gen_batch: 4
+  grad_clip: 1.0
+  group: 8
+  heldout: null
+  lora_r: 16
+  lora_targets: q_proj,k_proj,v_proj,o_proj
+  loss_norm: constant
+  lr: 5.0e-05
+  max_minutes: 0
+  max_new_tokens: 128
+  max_prompt_chars: 120
+  model: Qwen/Qwen2.5-0.5B-Instruct
+  n_heldout: 64
+  n_train: 512
+  no_canary: false
+  out: runs/reverse_text
+  prompts_per_step: 8
+  push_branch: runs
+  push_every: 20
+  push_repo: shreshth-29/silentrl
+  reach_samples: 128
+  seed: 0
+  std_norm: false
+  steps: 120
+  stop_on_fail: false
+  tasks: null
+  temperature: 1.0
+  train_batch: 4
+bugs: *id001
+plan:
+  advantage_std_norm: false
+  algorithm: grpo
+  generation_config:
+    repetition_penalty: 1.0
+    temperature: 1.0
+    top_k: 0
+    top_p: 1.0
+  group_size: 8
+  kl_coef: 0.0
+  loss_normalization: constant
+  max_tokens: 128
+  reward_type: verifier
+  temperature: 1.0
+  updates_per_batch: 1
