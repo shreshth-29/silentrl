@@ -143,3 +143,25 @@ step-0080  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
   (263s)
+  pushed to runs
+step   81  reward 0.500  heldout 0.500  dead 0.12  tokens 248  trunc 0.03  gnorm 0.139  75s
+step   82  reward 0.484  heldout 0.484  dead 0.25  tokens 312  trunc 0.14  gnorm 0.084  75s
+step   83  reward 0.688  heldout 0.688  dead 0.62  tokens 292  trunc 0.14  gnorm 0.067  65s
+step   84  reward 0.688  heldout 0.688  dead 0.25  tokens 288  trunc 0.12  gnorm 0.100  79s
+step   85  reward 0.281  heldout 0.281  dead 0.38  tokens 315  trunc 0.16  gnorm 0.089  73s
+step   86  reward 0.406  heldout 0.406  dead 0.25  tokens 280  trunc 0.06  gnorm 0.094  72s
+step   87  reward 0.688  heldout 0.688  dead 0.50  tokens 259  trunc 0.09  gnorm 0.096  67s
+step   88  reward 0.688  heldout 0.688  dead 0.25  tokens 232  trunc 0.00  gnorm 0.104  56s
+step   89  reward 0.234  heldout 0.234  dead 0.38  tokens 275  trunc 0.06  gnorm 0.091  73s
+step   90  reward 0.594  heldout 0.594  dead 0.38  tokens 270  trunc 0.02  gnorm 0.085  66s
+step   91  reward 0.578  heldout 0.578  dead 0.50  tokens 239  trunc 0.02  gnorm 0.080  67s
+step   92  reward 0.516  heldout 0.516  dead 0.38  tokens 273  trunc 0.05  gnorm 0.095  67s
+step   93  reward 0.375  heldout 0.375  dead 0.25  tokens 291  trunc 0.06  gnorm 0.074  75s
+step   94  reward 0.484  heldout 0.484  dead 0.50  tokens 269  trunc 0.05  gnorm 0.057  68s
+step   95  reward 0.453  heldout 0.453  dead 0.50  tokens 287  trunc 0.05  gnorm 0.050  68s
+step   96  reward 0.484  heldout 0.484  dead 0.38  tokens 247  trunc 0.02  gnorm 0.089  67s
+step   97  reward 0.656  heldout 0.656  dead 0.38  tokens 268  trunc 0.06  gnorm 0.094  73s
+step   98  reward 0.562  heldout 0.562  dead 0.50  tokens 259  trunc 0.02  gnorm 0.057  60s
+step   99  reward 0.422  heldout 0.422  dead 0.38  tokens 298  trunc 0.16  gnorm 0.085  70s
+step  100  reward 0.516  heldout 0.516  dead 0.25  tokens 250  trunc 0.06  gnorm 0.091  72s
+  audit at step 100: 0 fail, 3 warn  (warn loss_normalization, warn truncation, warn parse_failures)
