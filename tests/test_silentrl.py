@@ -495,14 +495,15 @@ def test_compare_flags_memorisation():
     after, _ = _eval(_fake_model({"h": 0.42, "s": 0.95}, seed=2), "after")
     f = evals.compare(before, after)
     assert sev(f, "eval_memorisation") == "warn"
-    assert sev(f, "eval_task") == "info"  # no measurable gain on unseen prompts
+    assert sev(f, "eval_task") == "warn"  # nothing measurable learned on unseen prompts
 
 
 def test_compare_small_noise_is_not_a_finding():
     before, _ = _eval(_fake_model(0.5, canary_acc=0.95, seed=1), "base")
     after, _ = _eval(_fake_model(0.5, canary_acc=0.92, seed=2), "after")
     f = evals.compare(before, after)
-    assert not [x.check for x in f if x.severity in ("fail", "warn")]
+    flagged = [x.check for x in f if x.severity in ("fail", "warn")]
+    assert flagged == ["eval_task"]  # no gain is reported, noise elsewhere is not
 
 
 def test_compare_flags_language_mixing_in_eval_outputs():

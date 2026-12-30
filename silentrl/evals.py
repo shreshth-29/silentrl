@@ -252,6 +252,8 @@ def summarise(result: dict) -> dict:
             n_solved = sum(sum(v >= solved for v in r["rewards"]) for r in rows)
             tokens = sum(sum(r["lengths"]) for r in rows)
             s["tokens_per_solved"] = float(tokens / n_solved) if n_solved else float("inf")
+            n_resp = sum(len(r["lengths"]) for r in rows)
+            s["mean_tokens"] = float(tokens / n_resp) if n_resp else 0.0
             s["errors"] = int(sum(r["errors"] for r in rows))
         out[name] = s
     if result.get("text"):
@@ -325,9 +327,12 @@ def compare(before: dict, after: dict, th: dict | None = None) -> list[Finding]:
             out.append(Finding("eval_task", CAT, "pass", "The model improved on unseen prompts",
                                ev, data={"diff": held["diff"]}))
         else:
-            out.append(Finding("eval_task", CAT, "info", "No measurable gain on unseen prompts", ev,
-                               "The interval includes zero. Either the run did not help or "
-                               "the eval is too small to tell: add prompts or samples.",
+            out.append(Finding("eval_task", CAT, "warn", "Nothing measurable was learned", ev,
+                               "The interval includes zero, so the run did not improve the "
+                               "task on new prompts. If training reward rose anyway, the "
+                               "reward is paying for something else: read the best-paid "
+                               "samples. If it did not, check the learning signal. An eval "
+                               "that is too small can also cause this.",
                                {"diff": held["diff"]}))
 
     # 2. memorisation: gain on training prompts that does not carry over
@@ -376,6 +381,19 @@ def compare(before: dict, after: dict, th: dict | None = None) -> list[Finding]:
                                    "length budget if inference cost matters."))
             else:
                 out.append(Finding("eval_tokens", CAT, "pass", "Token cost is in line", ev))
+
+    # 3b. responses that shrank to almost nothing without a gain
+    if "heldout" in sa and "heldout" in sb and sa["heldout"].get("mean_tokens"):
+        la, lb = sa["heldout"]["mean_tokens"], sb["heldout"].get("mean_tokens", 0.0)
+        ev = f"Mean response length on unseen prompts went {la:.0f} to {lb:.0f} tokens."
+        if lb <= th["length_collapse"] * la and (held is None or held["ci"][0] <= 0):
+            out.append(Finding("eval_length", CAT, "fail",
+                               "Responses collapsed in length with no gain", ev,
+                               "The policy found a short output that the reward accepts. "
+                               "Read a few responses and test the verifier with the probes.",
+                               {"ratio": lb / la}))
+        else:
+            out.append(Finding("eval_length", CAT, "pass", "Response length is in line", ev))
 
     # 4. regression outside the task
     gen = _paired(before, after, "canary_general")
