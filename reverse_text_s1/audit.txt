@@ -1,6 +1,6 @@
-audit at step 50
+audit at step 75
 ================
-2 fail, 2 warn, 0 info, 16 passed, 6 skipped  ->  FAILURES FOUND
+2 fail, 1 warn, 0 info, 18 passed, 5 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
   FAIL  The verifier can be satisfied without solving the task (1 way)  (verifier_holes)
@@ -15,11 +15,11 @@ audit at step 50
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 161 best-paid (reward 0.27 or more, none reach the solved mark) samples, 100%
+        what: Of 243 best-paid (reward 0.27 or more, none reach the solved mark) samples, 100%
               do not end in one correct final answer. 100% of rewarded samples end in a final
-              answer that does not match the reference (it was 100% at the start). Example (task
-              'tr0505', step 41): '... d_text>While his faith and practice was genuine, Metteyya
-              still was a controversial figurehead</reversed_text>'.
+              answer that does not match the reference (it was 99% at the start). Example (task
+              'tr0001', step 61): '... up an additional 850 stragglers and sick, but Austrian
+              losses were only 200 killed and wounded</reversed_text>'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -34,20 +34,10 @@ audit at step 50
          fix: Decide which of these forms should count and normalise before comparing. False
               negatives punish correct work and add noise to every group.
 
-[Reward improves, the model gets worse elsewhere]
-  WARN  The policy is collapsing onto a few outputs  (diversity)
-        what: The share of distinct samples in a group went from 77% at the start to 41% at the
-              end.
-         fix: This is entropy collapse seen from the outputs: the likely answer keeps winning
-              and rare ones stop being sampled, so reward plateaus and pass@k at large k falls.
-              Options: clip-higher, a KL term to the reference, dynamic sampling, a higher
-              rollout temperature. Track pass@k and entropy.
-
 Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
-  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
   - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
