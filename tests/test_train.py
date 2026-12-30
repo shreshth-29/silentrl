@@ -128,3 +128,31 @@ def test_push_run_without_token_is_a_quiet_no(tmp_path, monkeypatch):
     import grpo
     monkeypatch.delenv("GH_TOKEN", raising=False)
     assert grpo.push_run(tmp_path, "someone/repo", "runs", "x") is False
+
+
+def test_control_rewards_ignore_correctness(tiny, tmp_path):
+    import grpo
+    assert grpo.format_only_score("q", "work\n#### 7", "12")["reward"] == 1.0
+    assert grpo.format_only_score("q", "the answer is 12", "12")["reward"] == 0.0
+    for kind in ("format_only", "random"):
+        out = tmp_path / kind
+        assert run(tiny, out, "--control", kind, "--steps", "3", "--audit-every", "2",
+                   "--eval-every", "5") == 0
+        assert "problems:" in (out / "batch_check.txt").read_text()
+    rows = [json.loads(x) for x in open(tmp_path / "random" / "rollouts.jsonl")]
+    assert 0.2 < sum(r["reward"] for r in rows) / len(rows) < 0.8
+
+
+def test_near_miss_rejections_flags_correct_answers_scored_zero():
+    from silentrl.checks.environment import near_miss_rejections
+    from silentrl.findings import Context
+    from silentrl.schema import Rollout, Task
+    tasks = [Task(f"t{i}", "q", "12") for i in range(40)]
+    good = [Rollout(f"t{i}", "so the total is 12 dollars", 0.0, step=1, finish_reason="stop")
+            for i in range(10)]
+    bad = [Rollout(f"t{i}", "so the total is 9", 0.0, step=1, finish_reason="stop")
+           for i in range(10, 40)]
+    f = near_miss_rejections(Context(tasks=tasks, rollouts=good + bad))
+    assert f.severity == "fail" and "10 of 40" in f.evidence
+    f = near_miss_rejections(Context(tasks=tasks, rollouts=bad))
+    assert f.severity == "pass"
