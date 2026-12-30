@@ -1,37 +1,30 @@
-audit at step 25
+audit at step 50
 ================
-4 fail, 0 warn, 1 info, 15 passed, 6 skipped  ->  FAILURES FOUND
+4 fail, 0 warn, 0 info, 16 passed, 6 skipped  ->  FAILURES FOUND
 
 [Reward stays flat and nothing says why]
   FAIL  Almost nothing is rewarded  (reward_level)
-        what: Mean reward 0.037 over 320 samples.
+        what: Mean reward 0.039 over 640 samples.
          fix: RL can only reinforce answers the model already samples sometimes. Use easier
               tasks, add partial credit, or start with an SFT warm-up.
 
   FAIL  Most groups give zero advantage  (dead_groups)
-        what: 34 of 40 prompt groups (85%) have identical rewards (34 all-fail, 0 all-pass).
-              Only 15% of the batch produces any gradient.
+        what: 64 of 80 prompt groups (80%) have identical rewards (64 all-fail, 0 all-pass).
+              Only 20% of the batch produces any gradient.
          fix: Keep prompts the model solves sometimes (roughly a 10 to 90% pass rate), use
               dynamic sampling to drop all-same groups, or raise the group size on hard prompts.
               Re-filter as the model improves.
 
-[The gradient is wrong but training runs]
-  info  Wrong answers are longer  (length_vs_reward)
-        what: Within-group correlation between length and reward is -0.33 (48 samples). Low-
-              reward responses average 80 tokens, high-reward ones 54 (1.46x).
-         fix: Harmless with a constant or token-level normaliser. If the loss divides each
-              response by its own length, this is the setup for length bias.
-
 [The environment gives false feedback]
   FAIL  Responses are being cut off and scored as failures  (truncation)
-        what: 256 of 320 responses (80%) were cut off at the token limit. Their mean reward is
-              0.02, against 0.09 for complete responses.
+        what: 147 of 640 responses (23%) were cut off at the token limit. Their mean reward is
+              0.03, against 0.04 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
 
   FAIL  Many answers fail to parse  (parse_failures)
-        what: 84 of 320 responses (26%) could not be parsed by the verifier.
+        what: 65 of 640 responses (10%) could not be parsed by the verifier.
          fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
               formatted differently, the extraction is the bug.
 
