@@ -1,7 +1,7 @@
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Generating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]Generating train split:  13%|█▎        | 1000/7473 [00:00<00:00, 9979.88 examples/s]Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 71071.52 examples/s]
-Generating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1319/1319 [00:00<00:00, 286157.71 examples/s]
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<04:02,  1.19it/s]Loading weights:  85%|████████▌ | 247/290 [00:00<00:00, 357.76it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 300.79it/s]
+Generating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 72382.05 examples/s]Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 72149.29 examples/s]
+Generating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1319/1319 [00:00<00:00, 317710.16 examples/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<04:29,  1.07it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 283.64it/s]
 pre-flight
 ==========
 0 fail, 0 warn, 0 info, 7 passed, 19 skipped  ->  NO SILENT FAILURE FOUND
@@ -34,4 +34,4 @@ step-0000  (k=2, temperature=1.0)
   canary: refusals               0.750  [0.375, 1.000]  n=8
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
-  (65s)
+  (64s)
