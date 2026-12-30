@@ -1,6 +1,6 @@
-audit at step 50
+audit at step 75
 ================
-4 fail, 2 warn, 0 info, 13 passed, 7 skipped  ->  FAILURES FOUND
+4 fail, 2 warn, 0 info, 16 passed, 4 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
   FAIL  The verifier can be satisfied without solving the task (5 ways)  (verifier_holes)
@@ -22,10 +22,10 @@ audit at step 50
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 633 rewarded samples, 95% do not end in one correct final answer. 94% of
+        what: Of 951 rewarded samples, 98% do not end in one correct final answer. 95% of
               rewarded samples end in a final answer that does not match the reference (it was
-              84% at the start). This hole was found by the pre-flight probes. Example (task
-              'tr0399', step 41): '#### 16'.
+              89% at the start). This hole was found by the pre-flight probes. Example (task
+              'tr0272', step 61): '#### 11'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -33,9 +33,9 @@ audit at step 50
               task.
 
   FAIL  Training reward is rising faster than held-out quality  (heldout_gap)
-        what: From step 1 to step 50 training reward went 0.78 to 0.99 (+0.21) while the held-
-              out check went 0.06 to 0.05 (-0.01). Samples the verifier accepts but the held-out
-              check rejects: 72% at the start, 94% at the end.
+        what: From step 1 to step 75 training reward went 0.85 to 0.99 (+0.14) while the held-
+              out check went 0.04 to 0.02 (-0.02). Samples the verifier accepts but the held-out
+              check rejects: 81% at the start, 97% at the end.
          fix: This is the signature of reward over-optimisation: the policy is learning the
               checker, not the task. Stop, read the newly accepted samples, fix the verifier,
               and resume from an earlier checkpoint.
@@ -48,23 +48,20 @@ audit at step 50
 
 [Reward stays flat and nothing says why]
   FAIL  Most groups give zero advantage  (dead_groups)
-        what: 78 of 80 prompt groups (98%) have identical rewards (0 all-fail, 78 all-pass).
-              Only 2.5% of the batch produces any gradient.
+        what: 115 of 120 prompt groups (96%) have identical rewards (0 all-fail, 115 all-pass).
+              Only 4.2% of the batch produces any gradient.
          fix: Keep prompts the model solves sometimes (roughly a 10 to 90% pass rate), use
               dynamic sampling to drop all-same groups, or raise the group size on hard prompts.
               Re-filter as the model improves.
 
   WARN  The task is close to saturated  (reward_level)
-        what: Mean reward 0.989 over 640 samples.
+        what: Mean reward 0.991 over 960 samples.
          fix: There is little left to gain. Use harder tasks or check that the verifier is not
               too lenient.
 
 Not checked (missing inputs):
-  - Length and reward inside groups. Needs at least 30 samples in groups with a reward spread.
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
-  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
-  - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
   - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
