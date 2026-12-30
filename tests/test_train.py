@@ -156,3 +156,21 @@ def test_near_miss_rejections_flags_correct_answers_scored_zero():
     assert f.severity == "fail" and "10 of 40" in f.evidence
     f = near_miss_rejections(Context(tasks=tasks, rollouts=bad))
     assert f.severity == "pass"
+
+
+def test_reverse_text_reward_pays_for_near_misses_and_reach_report_says_so(tiny, tmp_path):
+    import grpo
+    ref = "olleh dlrow"
+    good = "<reversed_text>olleh dlrow</reversed_text>"
+    near = "<reversed_text>olleh dlorw</reversed_text>"
+    assert grpo.reverse_text_score("p", good, ref)["reward"] == 1.0
+    assert grpo.reverse_text_strict("p", good, ref)["reward"] == 1.0
+    assert 0.5 < grpo.reverse_text_score("p", near, ref)["reward"] < 1.0
+    assert grpo.reverse_text_strict("p", near, ref)["reward"] == 0.0
+    assert grpo.reverse_text_score("p", "olleh dlrow", ref)["reward"] == 0.0
+    assert "REACHABLE:" in grpo.reach_report([(0.8, 0.0)] * 5 + [(1.0, 1.0)] * 95)
+    assert "NOT REACHABLE YET" in grpo.reach_report([(0.0, 0.0)] * 60 + [(1.0, 1.0)] * 40)
+    out = tmp_path / "r"
+    assert run(tiny, out, "--steps", "2", "--audit-every", "2", "--eval-every", "5",
+               "--reach-samples", "16") == 0
+    assert "samples: 16" in (out / "reach.txt").read_text()
