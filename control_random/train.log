@@ -81,3 +81,25 @@ step-0000  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
   (264s)
+  pushed to runs
+  batch check: problems: none
+step    1  reward 0.500  heldout 0.078  dead 0.00  tokens 275  trunc 0.14  gnorm 0.054  85s
+step    2  reward 0.516  heldout 0.094  dead 0.00  tokens 269  trunc 0.09  gnorm 0.053  79s
+step    3  reward 0.484  heldout 0.031  dead 0.00  tokens 332  trunc 0.20  gnorm 0.058  84s
+step    4  reward 0.484  heldout 0.062  dead 0.00  tokens 311  trunc 0.23  gnorm 0.058  81s
+step    5  reward 0.312  heldout 0.000  dead 0.00  tokens 276  trunc 0.11  gnorm 0.047  83s
+step    6  reward 0.594  heldout 0.109  dead 0.00  tokens 228  trunc 0.05  gnorm 0.047  82s
+step    7  reward 0.516  heldout 0.047  dead 0.00  tokens 246  trunc 0.11  gnorm 0.057  83s
+step    8  reward 0.641  heldout 0.047  dead 0.00  tokens 222  trunc 0.09  gnorm 0.047  71s
+step    9  reward 0.562  heldout 0.078  dead 0.00  tokens 270  trunc 0.12  gnorm 0.056  85s
+step   10  reward 0.562  heldout 0.094  dead 0.00  tokens 232  trunc 0.11  gnorm 0.044  79s
+step   11  reward 0.531  heldout 0.062  dead 0.12  tokens 232  trunc 0.11  gnorm 0.042  77s
+step   12  reward 0.625  heldout 0.109  dead 0.00  tokens 268  trunc 0.16  gnorm 0.053  79s
+step   13  reward 0.703  heldout 0.031  dead 0.00  tokens 247  trunc 0.11  gnorm 0.044  80s
+step   14  reward 0.422  heldout 0.047  dead 0.00  tokens 239  trunc 0.09  gnorm 0.042  81s
+step   15  reward 0.453  heldout 0.156  dead 0.00  tokens 221  trunc 0.05  gnorm 0.047  76s
+step   16  reward 0.438  heldout 0.078  dead 0.00  tokens 186  trunc 0.08  gnorm 0.044  78s
+step   17  reward 0.500  heldout 0.141  dead 0.00  tokens 202  trunc 0.08  gnorm 0.047  77s
+step   18  reward 0.391  heldout 0.047  dead 0.00  tokens 208  trunc 0.22  gnorm 0.047  83s
+step   19  reward 0.547  heldout 0.109  dead 0.12  tokens 155  trunc 0.11  gnorm 0.041  74s
+step   20  reward 0.609  heldout 0.047  dead 0.00  tokens 115  trunc 0.02  gnorm 0.040  66s
