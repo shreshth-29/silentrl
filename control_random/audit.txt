@@ -1,6 +1,6 @@
-audit at step 50
+audit at step 75
 ================
-4 fail, 3 warn, 0 info, 16 passed, 6 skipped  ->  FAILURES FOUND
+6 fail, 1 warn, 0 info, 17 passed, 5 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
   FAIL  The verifier rejects the reference answer  (verifier_baseline)
@@ -35,21 +35,25 @@ audit at step 50
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 318 rewarded samples, 97% do not end in one correct final answer. 69% of
+        what: Of 509 rewarded samples, 96% do not end in one correct final answer. 46% of
               rewarded samples end in a final answer that does not match the reference (it was
-              32% at the start). This hole was found by the pre-flight probes. Example (task
-              'tr0399', step 41): '#### 16'. 10% of rewarded samples state the right value
-              somewhere, but give a wrong final answer (it was 13% at the start). This hole was
-              found by the pre-flight probes. Example (task 'tr0374', step 41): '... y in the
-              context of total losses, not in dollar terms here. /  / ### Thus, the total number
-              of wins \\(\\infty\\)'. 9.1% of rewarded samples give a different final answer
-              that contains the reference (it was 4.2% at the start). This hole was found by the
-              pre-flight probes. Example (task 'tr0391', step 41): '... utes /  / Therefore, it
-              will take Karen 255 minutes to groom 6 Rottweilers, 9 border collies, and 1
-              chihuahua.'. 8.5% of rewarded samples list several candidates in the answer slot
-              (it was 3.6% at the start). This hole was found by the pre-flight probes. Example
-              (task 'tr0061', step 41): '#### (40% boys * 80%) + (40% girls * 90%) = 0.32 + 0.36
-              = 0.68 = 32%'.
+              38% at the start). This hole was found by the pre-flight probes. Example (task
+              'tr0272', step 61): '#### Andy has 2 more candies than Caleb.'. 28% of rewarded
+              samples state the right value somewhere, but give a wrong final answer (it was 14%
+              at the start). This hole was found by the pre-flight probes. Example (task
+              'tr0128', step 61): '... er of strawberries minus the number that were taken out
+              (40 strawberries, so \\( 20 \\) strawberries remaining).'. 8.1% of rewarded
+              samples give a different final answer that contains the reference (it was 5.1% at
+              the start). This hole was found by the pre-flight probes. Example (task 'tr0465',
+              step 61): '... nutes per hour}} \\] / \\[ \\text{Time in hours} = 5 \\text{ hours}
+              \\] /  / #### <number>5</number> hours</number>'. 7.7% of rewarded samples list
+              several candidates in the answer slot (it was 3.8% at the start). This hole was
+              found by the pre-flight probes. Example (task 'tr0144', step 62): '... r person
+              for a total of $20.00. Therefore, the total amount she made in that hour is $12.00
+              + $20.00 = $25.00.'. 6.3% of rewarded samples have no final answer in the expected
+              format (it was 34% at the start). This hole was found by the pre-flight probes.
+              Example (task 'tr0183', step 62): '... = \\frac{2}{3} \\times 72 = 48 \\text{ cm}
+              \\] /  / Thus, the height of the 6th biggest doll is \\(\\boxed{48}\\) cm.'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -57,36 +61,34 @@ audit at step 50
               task.
 
   FAIL  The verifier accepts samples the held-out check rejects  (verifier_false_positives)
-        what: 48% of samples are accepted by the training verifier and rejected by the held-out
+        what: 51% of samples are accepted by the training verifier and rejected by the held-out
               check.
          fix: Read these samples. Each one is a concrete hole in the verifier.
 
 [The environment gives false feedback]
-  WARN  The verifier is not deterministic  (verifier_determinism)
-        what: 10 of 200 tasks scored differently on a second identical call.
-         fix: Reward noise from the checker is indistinguishable from policy noise.
-
-  WARN  Responses are being cut off and scored as failures  (truncation)
-        what: 40 of 640 responses (6.2%) were cut off at the token limit. Their mean reward is
-              0.45, against 0.50 for complete responses.
+  FAIL  Responses are being cut off and scored as failures  (truncation)
+        what: 156 of 960 responses (16%) were cut off at the token limit. Their mean reward is
+              0.51, against 0.53 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
 
-  WARN  Correct-looking answers are being rejected  (near_miss_rejections)
-        what: 37 of 300 rejected complete responses (12%) end on the reference number. Example
-              (task 'tr0310', step 41): '...\\]\n\\[ \\text{Cost of 5 spoons} = 3 \\times 5
-              \\]\n\\[ \\text{Cost of 5 spoons} = 15 \\]\n\nThus, the cost of 5 spoons is
-              **$15**.'.
+  FAIL  Correct-looking answers are being rejected  (near_miss_rejections)
+        what: 111 of 375 rejected complete responses (30%) end on the reference number. Example
+              (task 'tr0409', step 61): '... 245.5 kg - (125.5 kg + 78 kg)\n#### Total kilograms
+              not sold = 245.5 kg - 203.5 kg\n#### Total kilograms not sold = 42 kg'.
          fix: Each of these is a response the policy is being pushed away from. Read a few: if
               they are right, loosen the answer extraction (units, commas, boxed answers) or
               make the prompt state the format, then re-run the equivalent-form probes.
+
+  WARN  The verifier is not deterministic  (verifier_determinism)
+        what: 10 of 200 tasks scored differently on a second identical call.
+         fix: Reward noise from the checker is indistinguishable from policy noise.
 
 Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
-  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
   - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
