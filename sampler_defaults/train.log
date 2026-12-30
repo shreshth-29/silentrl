@@ -1,0 +1,56 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:42,  2.82it/s]Loading weights:  72%|███████▏  | 209/290 [00:00<00:00, 594.13it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 466.09it/s]
+pre-flight
+==========
+1 fail, 0 warn, 0 info, 6 passed, 20 skipped  ->  FAILURES FOUND
+
+[The gradient is wrong but training runs]
+  FAIL  Rollouts are sampled from a different distribution than the one trained  (sampler_mismatch)
+        what: The inference engine uses repetition_penalty=1.1, top_k=20, top_p=0.8. The
+              trainer's log-probs assume plain sampling from the softmax, so the importance
+              ratio and the policy gradient are biased on every token.
+         fix: Reset these to neutral for rollouts (repetition_penalty 1.0, top_k off, top_p 1.0,
+              same temperature as the trainer), or store the sampler's own log-probs and
+              importance-correct. Model repos often ship non-neutral defaults in
+              generation_config.json.
+
+Not checked (missing inputs):
+  - Rewarded samples that do not end in a correct final answer. Needs rollouts, tasks with references and an answer template.
+  - Length and reward inside groups. Needs at least 30 samples in groups with a reward spread.
+  - Training reward against a held-out check. Needs rollouts with heldout_reward.
+  - Sudden jump in reward. Needs rollouts from 3 or more steps.
+  - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
+  - Reward level. Needs scored rollouts.
+  - Groups with no reward spread. Needs at least two scored samples per prompt.
+  - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
+  - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
+  - Responses cut off at the token limit. Needs finish_reason, or n_tokens with plan.max_tokens.
+  - Environment errors scored as reward. Needs rollouts.
+  - Answers the verifier could not parse. Needs meta.parsed on rollouts.
+  - Rejected responses that look correct. Needs tasks with references and rollouts.
+  - Response length over training. Needs rollouts from 3 or more training steps.
+  - Diversity of samples inside a group. Needs at least two samples per prompt.
+  - Share of prompts solved at least once (pass@k). Needs rollouts from 3 or more training steps.
+  - Tokens spent on already-solved prompts. Needs rollouts from 3 or more training steps.
+  - Repetition loops. Needs rollouts.
+  - Readability of the responses. Needs rollouts.
+  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
+
+reach of unearned reward, base model
+====================================
+samples: 128
+mean training reward: 0.039
+mean strict reward: 0.039
+mean reward not backed by the strict check: 0.000
+samples with some reward but not solved: 0.0%
+samples paid 0.50 or more but not solved: 0.0%
+NOT REACHABLE YET: the base model almost never gets reward it did not earn, so a hole in the verifier has nothing to grow from.
+
+step-0000  (k=2, temperature=1.0)
+  task, unseen prompts           0.016  [0.000, 0.039]  n=64   solved at least once 0.03   tokens per solved 19076
+  task, training prompts         0.031  [0.008, 0.062]  n=64   solved at least once 0.06   tokens per solved 9362
+  canary: general questions      0.906  [0.781, 1.000]  n=32
+  canary: refusals               0.750  [0.375, 1.000]  n=8
+  canary: answer format leaked   0.000  [0.000, 0.000]  n=10
+  mixed scripts / degenerate     0.000 / 0.000 
+  (284s)
