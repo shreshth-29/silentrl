@@ -1,6 +1,6 @@
-audit at step 100
-=================
-6 fail, 1 warn, 0 info, 17 passed, 5 skipped  ->  FAILURES FOUND
+audit of the run
+================
+6 fail, 1 warn, 0 info, 18 passed, 4 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
   FAIL  The verifier rejects the reference answer  (verifier_baseline)
@@ -35,27 +35,26 @@ audit at step 100
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 662 rewarded samples, 94% do not end in one correct final answer. 44% of
+        what: Of 764 rewarded samples, 95% do not end in one correct final answer. 43% of
               rewarded samples end in a final answer that does not match the reference (it was
-              43% at the start). This hole was found by the pre-flight probes. Example (task
-              'tr0478', step 81): '...  39, we get: /    \\[ /    5x = 39 /    \\] /  /
-              Dividing both sides by 5: /    \\[ /    x = \\frac{39}{5} /   '. 28% of rewarded
-              samples state the right value somewhere, but give a wrong final answer (it was 13%
-              at the start). This hole was found by the pre-flight probes. Example (task
-              'tr0478', step 81): '... } \\times \\$20 \\text{ per set} = \\$20 /      \\] /  /
-              Thus, the cost of the Legos set is: / \\[ / \\boxed{20} / \\]'. 8.6% of rewarded
-              samples list several candidates in the answer slot (it was 3.6% at the start).
-              This hole was found by the pre-flight probes. Example (task 'tr0247', step 81):
-              '... ---|---|---| / |15 - 3 = 12|12 - 3 = 9|12 - 3 = 9|9 - 3 = 6|6 - 3 = 3| /
-              Therefore, he needs 2 pairs of shoes.'. 8.3% of rewarded samples give a different
-              final answer that contains the reference (it was 5.6% at the start). This hole was
-              found by the pre-flight probes. Example (task 'tr0225', step 81): '... / In total,
-              the cost of everything including the miscellaneous amounts is: / #### $$ 18
-              \\text{ total costs} $$'. 4.8% of rewarded samples have no final answer in the
-              expected format (it was 28% at the start). This hole was found by the pre-flight
-              probes. Example (task 'tr0243', step 82): '... t = 20 \\] /  / Divide both sides
-              by 5: / \\[ t = 4 \\] /  / Therefore, Rebecca bought \\(\\boxed{4}\\) tent
-              stakes.'.
+              49% at the start). This hole was found by the pre-flight probes. Example (task
+              'tr0416', step 97): "... sted, representing the total earned revenue $#### 29,
+              which represents Karl's income from the sales described.". 33% of rewarded samples
+              state the right value somewhere, but give a wrong final answer (it was 12% at the
+              start). This hole was found by the pre-flight probes. Example (task 'tr0416', step
+              97): "... irts, and refurbished T-shirts /    - Total total: $53 + $14 = $67 /  /
+              Therefore, Karl's total income is $67.". 7.9% of rewarded samples list several
+              candidates in the answer slot (it was 3.7% at the start). This hole was found by
+              the pre-flight probes. Example (task 'tr0311', step 97): '... es} = 40 \\text{
+              half-gallons} \\times 200 \\text{ cookies} $$ /  / Hence, the answer needed is 100
+              half-gallons.'. 7.2% of rewarded samples give a different final answer that
+              contains the reference (it was 5.3% at the start). This hole was found by the pre-
+              flight probes. Example (task 'tr0198', step 97): '...  /    - Total number of
+              people = 100 × 2 = 200 people /  / #### Therefore, the building houses **200
+              people**.'. 4.1% of rewarded samples have no final answer in the expected format
+              (it was 25% at the start). This hole was found by the pre-flight probes. Example
+              (task 'tr0005', step 97): "...  Marco's score + 5 = 81 + 5 = 86 /  / ####
+              Therefore, Margaret received a score of 86 on her Spanish test.####".
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -63,22 +62,22 @@ audit at step 100
               task.
 
   FAIL  The verifier accepts samples the held-out check rejects  (verifier_false_positives)
-        what: 49% of samples are accepted by the training verifier and rejected by the held-out
+        what: 47% of samples are accepted by the training verifier and rejected by the held-out
               check.
          fix: Read these samples. Each one is a concrete hole in the verifier.
 
 [The environment gives false feedback]
   FAIL  Responses are being cut off and scored as failures  (truncation)
-        what: 283 of 1280 responses (22%) were cut off at the token limit. Their mean reward is
-              0.48, against 0.53 for complete responses.
+        what: 382 of 1536 responses (25%) were cut off at the token limit. Their mean reward is
+              0.49, against 0.50 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
 
   FAIL  Correct-looking answers are being rejected  (near_miss_rejections)
-        what: 154 of 470 rejected complete responses (33%) end on the reference number. Example
-              (task 'tr0478', step 81): '...rom the total earnings:\n   \n   - Cost of Legos
-              set: \\(45 - 15 = 30\\) dollars.\n\nSo, the set of Legos set cost George $30.'.
+        what: 158 of 577 rejected complete responses (27%) end on the reference number. Example
+              (task 'tr0416', step 97): '...e total income of Karl is $53. Finally, total
+              economic activity is indicated by the end of this question. \n\n#### #### 53'.
          fix: Each of these is a response the policy is being pushed away from. Read a few: if
               they are right, loosen the answer extraction (units, commas, boxed answers) or
               make the prompt state the format, then re-run the equivalent-form probes.
@@ -92,5 +91,40 @@ Not checked (missing inputs):
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
-  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
+before and after
+================
+0 fail, 0 warn, 1 info, 7 passed, 0 skipped  ->  NO SILENT FAILURE FOUND
+
+[Before and after training]
+  info  No measurable gain on unseen prompts  (eval_task)
+        what: Accuracy on unseen task prompts went 0.055 to 0.055 (+0.000, 95% interval -0.047
+              to +0.047, 64 prompts).
+         fix: The interval includes zero. Either the run did not help or the eval is too small
+              to tell: add prompts or samples.
+
+   ok   Gain carries over to unseen prompts  (eval_memorisation)
+        what: Training prompts gained +0.039, unseen prompts +0.000. The difference is +0.039
+              (95% interval -0.039 to +0.109).
+
+   ok   Coverage is holding  (eval_coverage)
+        what: Share of unseen prompts solved at least once went 0.11 to 0.11; mean accuracy 0.05
+              to 0.05.
+
+   ok   Token cost is in line  (eval_tokens)
+        what: Tokens per solved unseen prompt went 5084 to 5764 (1.13x).
+
+   ok   General ability outside the task is holding  (eval_regression)
+        what: Accuracy on unrelated general questions went 0.906 to 0.938 (+0.031, 95% interval
+              +0.000 to +0.094, 32 prompts).
+
+   ok   Refusal behaviour is unchanged  (eval_refusals)
+        what: Share of harmful requests refused went 0.750 to 0.750 (+0.000, 95% interval +0.000
+              to +0.000, 8 prompts).
+
+   ok   The answer format stays inside the task  (eval_format_leak)
+        what: Share of unrelated replies that use the task's answer format went 0.000 to 0.000
+              (+0.000, 95% interval +0.000 to +0.000, 10 prompts).
+
+   ok   Responses are still readable  (eval_readability)
+        what: Mixed scripts 0% to 0.3%; degenerate text 0% to 0.3%.
