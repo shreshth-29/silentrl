@@ -47,6 +47,8 @@ DEFAULT_THRESHOLDS: dict[str, float] = {
     "leak_warn": 0.10,
     "exploit_fail": 0.05,
     "equiv_warn": 0.05,
+    "near_miss_warn": 0.05,
+    "near_miss_fail": 0.15,
     "length_growth": 1.5,
     "unique_warn": 0.50,
     "unique_fail": 0.25,

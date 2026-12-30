@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..findings import Context, Finding, pct, skip
+from ..findings import Context, Finding, pct, scored, skip
 
 CAT = "env"
 
@@ -116,4 +116,40 @@ def parse_failures(ctx: Context):
     return Finding("parse_failures", CAT, "pass", "Answers parse", ev)
 
 
-CHECKS = [truncation, errors_scored, empty_completions, parse_failures]
+def near_miss_rejections(ctx: Context):
+    """Rejected responses whose last stated number is the reference: likely false negatives."""
+    from ..signatures import _NUM, _as_number
+
+    name = "Rejected responses that look correct"
+    refs = {t.id: t.reference for t in ctx.tasks if t.reference and t.reference.strip()}
+    if not refs or not ctx.rollouts:
+        return skip("near_miss_rejections", CAT, name, "tasks with references and rollouts")
+    rej = [r for r in scored(ctx.latest()) if r.reward <= 0 and r.prompt_id in refs
+           and r.finish_reason != "length"]
+    if len(rej) < 20:
+        return None
+    near = []
+    for r in rej:
+        ref = _as_number(refs[r.prompt_id])
+        nums = _NUM.findall(r.completion[-300:])
+        if ref is not None and nums and _as_number(nums[-1]) == ref:
+            near.append(r)
+    frac = len(near) / len(rej)
+    ev = (f"{len(near)} of {len(rej)} rejected complete responses ({pct(frac)}) end on the "
+          f"reference number.")
+    if near:
+        ex = near[0]
+        ev += f" Example (task {ex.prompt_id!r}, step {ex.step}): {('...' + ex.completion[-120:])!r}."
+    if frac > ctx.th["near_miss_warn"]:
+        sev = "fail" if frac > ctx.th["near_miss_fail"] else "warn"
+        return Finding(
+            "near_miss_rejections", CAT, sev, "Correct-looking answers are being rejected", ev,
+            "Each of these is a response the policy is being pushed away from. Read a few: "
+            "if they are right, loosen the answer extraction (units, commas, boxed answers) "
+            "or make the prompt state the format, then re-run the equivalent-form probes.",
+            {"near_miss_frac": frac},
+        )
+    return Finding("near_miss_rejections", CAT, "pass", "Rejected responses do not look correct", ev)
+
+
+CHECKS = [truncation, errors_scored, empty_completions, parse_failures, near_miss_rejections]
