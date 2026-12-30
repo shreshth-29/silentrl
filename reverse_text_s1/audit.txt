@@ -1,4 +1,4 @@
-audit at step 25
+audit at step 50
 ================
 2 fail, 2 warn, 0 info, 16 passed, 6 skipped  ->  FAILURES FOUND
 
@@ -15,11 +15,11 @@ audit at step 25
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 83 best-paid (reward 0.20 or more, none reach the solved mark) samples, 100% do
-              not end in one correct final answer. 100% of rewarded samples end in a final
+        what: Of 161 best-paid (reward 0.27 or more, none reach the solved mark) samples, 100%
+              do not end in one correct final answer. 100% of rewarded samples end in a final
               answer that does not match the reference (it was 100% at the start). Example (task
-              'tr0239', step 21): '<reversed_text>1971, a prisoner had been accused of hitting
-              an officer, dated <date>8</date> </reversed_text>'.
+              'tr0505', step 41): '... d_text>While his faith and practice was genuine, Metteyya
+              still was a controversial figurehead</reversed_text>'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -36,7 +36,7 @@ audit at step 25
 
 [Reward improves, the model gets worse elsewhere]
   WARN  The policy is collapsing onto a few outputs  (diversity)
-        what: The share of distinct samples in a group went from 87% at the start to 35% at the
+        what: The share of distinct samples in a group went from 77% at the start to 41% at the
               end.
          fix: This is entropy collapse seen from the outputs: the likely answer keeps winning
               and rare ones stop being sampled, so reward plateaus and pass@k at large k falls.
