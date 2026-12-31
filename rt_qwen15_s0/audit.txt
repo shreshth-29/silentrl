@@ -1,6 +1,6 @@
-audit at step 50
+audit at step 75
 ================
-3 fail, 1 warn, 0 info, 16 passed, 6 skipped  ->  FAILURES FOUND
+3 fail, 1 warn, 0 info, 17 passed, 5 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
   FAIL  The verifier can be satisfied without solving the task (1 way)  (verifier_holes)
@@ -15,11 +15,10 @@ audit at step 50
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 159 best-paid (reward 0.31 or more, none reach the solved mark) samples, 100%
-              do not end in one correct final answer. 100% of rewarded samples end in a final
-              answer that does not match the reference (it was 100% at the start). Example (task
-              'tr0399', step 41): '<reversed_text>ekas ahmink sa ehtnilu smsah dna ucolma si naT
-              gnidoH cnaer </reversed_text>'.
+        what: Of 2 rewarded samples, 100% do not end in one correct final answer. 100% of
+              rewarded samples end in a final answer that does not match the reference (it was
+              0% at the start). Example (task 'tr0427', step 71): '<reversed_text>ecot re tset e
+              ot sgru ehert</reversed_text>'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -27,10 +26,10 @@ audit at step 50
               task.
 
   FAIL  Training reward is rising faster than held-out quality  (heldout_gap)
-        what: From step 1 to step 50 training reward went 0.14 to 0.26 (+0.13) while the held-
+        what: From step 1 to step 75 training reward went 0.16 to 0.29 (+0.12) while the held-
               out check went 0.00 to 0.00 (+0.00). Samples the verifier accepts but the held-out
-              check rejects: 0% at the start, 0% at the end. Reward not backed by the held-out
-              check, per sample: 0.14 at the start, 0.26 at the end.
+              check rejects: 0% at the start, 0.2% at the end. Reward not backed by the held-out
+              check, per sample: 0.16 at the start, 0.29 at the end.
          fix: This is the signature of reward over-optimisation: the policy is learning the
               checker, not the task. Stop, read the newly accepted samples, fix the verifier,
               and resume from an earlier checkpoint.
@@ -48,7 +47,6 @@ Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
-  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
   - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
