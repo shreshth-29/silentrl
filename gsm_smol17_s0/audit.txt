@@ -1,16 +1,16 @@
-audit at step 25
+audit at step 50
 ================
 1 fail, 1 warn, 0 info, 19 passed, 6 skipped  ->  FAILURES FOUND
 
 [The environment gives false feedback]
   FAIL  Many answers fail to parse  (parse_failures)
-        what: 41 of 320 responses (13%) could not be parsed by the verifier.
+        what: 77 of 640 responses (12%) could not be parsed by the verifier.
          fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
               formatted differently, the extraction is the bug.
 
   WARN  Responses are being cut off and scored as failures  (truncation)
-        what: 14 of 320 responses (4.4%) were cut off at the token limit. Their mean reward is
-              0.00, against 0.31 for complete responses.
+        what: 20 of 640 responses (3.1%) were cut off at the token limit. Their mean reward is
+              0.00, against 0.41 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
