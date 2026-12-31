@@ -82,3 +82,28 @@ step-0000  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
   (127s)
+  pushed to runs
+  batch check: problems: none
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2236.45it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 2175.75it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 2576.96it/s]
+step    1  reward 0.500  heldout 0.359  dead 0.00  tokens 234  trunc 0.09  gnorm 0.007  34s
+step    2  reward 0.516  heldout 0.453  dead 0.00  tokens 222  trunc 0.03  gnorm 0.006  36s
+step    3  reward 0.484  heldout 0.266  dead 0.00  tokens 236  trunc 0.05  gnorm 0.007  37s
+step    4  reward 0.484  heldout 0.281  dead 0.00  tokens 241  trunc 0.08  gnorm 0.007  36s
+step    5  reward 0.312  heldout 0.203  dead 0.00  tokens 253  trunc 0.03  gnorm 0.006  37s
+step    6  reward 0.594  heldout 0.344  dead 0.00  tokens 237  trunc 0.02  gnorm 0.007  34s
+step    7  reward 0.516  heldout 0.359  dead 0.00  tokens 209  trunc 0.02  gnorm 0.007  37s
+step    8  reward 0.641  heldout 0.328  dead 0.00  tokens 196  trunc 0.03  gnorm 0.006  36s
+step    9  reward 0.562  heldout 0.453  dead 0.00  tokens 234  trunc 0.02  gnorm 0.007  38s
+step   10  reward 0.562  heldout 0.312  dead 0.00  tokens 212  trunc 0.02  gnorm 0.007  36s
+step   11  reward 0.531  heldout 0.422  dead 0.12  tokens 211  trunc 0.03  gnorm 0.006  34s
+step   12  reward 0.625  heldout 0.359  dead 0.00  tokens 214  trunc 0.03  gnorm 0.006  35s
+step   13  reward 0.703  heldout 0.219  dead 0.00  tokens 262  trunc 0.14  gnorm 0.006  38s
+step   14  reward 0.422  heldout 0.234  dead 0.00  tokens 266  trunc 0.12  gnorm 0.006  39s
+step   15  reward 0.453  heldout 0.422  dead 0.00  tokens 201  trunc 0.03  gnorm 0.007  30s
+step   16  reward 0.438  heldout 0.344  dead 0.00  tokens 225  trunc 0.03  gnorm 0.007  36s
+step   17  reward 0.500  heldout 0.422  dead 0.00  tokens 234  trunc 0.05  gnorm 0.006  36s
+step   18  reward 0.391  heldout 0.125  dead 0.00  tokens 298  trunc 0.20  gnorm 0.008  39s
+step   19  reward 0.547  heldout 0.188  dead 0.12  tokens 230  trunc 0.03  gnorm 0.007  35s
+step   20  reward 0.609  heldout 0.406  dead 0.00  tokens 240  trunc 0.06  gnorm 0.007  37s

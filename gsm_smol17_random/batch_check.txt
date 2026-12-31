@@ -1,0 +1,33 @@
+one training item, as the loss sees it
+======================================
+prompt tokens (no loss): 113
+completion tokens (loss): 223
+sampling stopped on its own: True
+last completion token is a stop token: True
+prompt text survives tokenising: True
+stop tokens inside the completion before the end: 0
+
+[NO LOSS] <|im_start|>system
+You are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>
+<|im_start|>user
+At the beginning of an academic year, there were 15 boys in a class and the number of girls was 20% greater. Later in the year, transfer students were admitted such that the number of girls doubled but the number of boys remained the same. How many students are in the class now?
+Think step by step. End your reply with '#### <number>' on its own line.<|im_end|>
+<|im_start|>assistant
+
+
+[LOSS] Let's process the information given step by step:
+
+1. Initially, there were 15 boys and 20% more girls than boys. So, the number of girls was 15 x 20/100 = 3 more than boys. Then the total number of girls is 15 + 3 = 18 girls.
+
+2. So now, the total number of students in the class is 15 girls + 18 boys = 33 students.
+
+3. Later in the year, the number of girls doubled but the number of boys remained the same. This means the number of girls doubled to 18 x 2 = 36 girls.
+
+4. Now, to find the number of students in the class, we add the new number of girls (36) to the number of boys (15). So, the total number of students now is 15 + 36 = 51 students.
+
+Ending step with "#### 51"
+
+
+#### 51<|im_end|>
+
+problems: none
