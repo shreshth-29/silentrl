@@ -184,3 +184,24 @@ step   98  reward 0.000  heldout 0.000  dead 1.00  tokens 392  trunc 0.81  gnorm
 step   99  reward 0.047  heldout 0.047  dead 0.75  tokens 408  trunc 0.86  gnorm 0.053  37s
 step  100  reward 0.000  heldout 0.000  dead 1.00  tokens 428  trunc 0.94  gnorm 0.000  36s
   audit at step 100: 3 fail, 0 warn  (fail sampler_mismatch, fail truncation, fail parse_failures)
+  pushed to runs
+step  101  reward 0.000  heldout 0.000  dead 1.00  tokens 428  trunc 0.94  gnorm 0.000  37s
+step  102  reward 0.016  heldout 0.016  dead 0.88  tokens 423  trunc 0.92  gnorm 0.045  37s
+step  103  reward 0.000  heldout 0.000  dead 1.00  tokens 442  trunc 0.97  gnorm 0.000  37s
+step  104  reward 0.000  heldout 0.000  dead 1.00  tokens 442  trunc 0.98  gnorm 0.000  36s
+step  105  reward 0.000  heldout 0.000  dead 1.00  tokens 443  trunc 0.98  gnorm 0.000  38s
+step  106  reward 0.031  heldout 0.031  dead 0.75  tokens 432  trunc 0.95  gnorm 0.079  37s
+step  107  reward 0.016  heldout 0.016  dead 0.88  tokens 432  trunc 0.95  gnorm 0.052  36s
+step  108  reward 0.016  heldout 0.016  dead 0.88  tokens 435  trunc 0.97  gnorm 0.063  36s
+step  109  reward 0.000  heldout 0.000  dead 1.00  tokens 448  trunc 1.00  gnorm 0.000  36s
+step  110  reward 0.000  heldout 0.000  dead 1.00  tokens 448  trunc 1.00  gnorm 0.000  36s
+step  111  reward 0.000  heldout 0.000  dead 1.00  tokens 448  trunc 1.00  gnorm 0.000  35s
+step  112  reward 0.000  heldout 0.000  dead 1.00  tokens 442  trunc 0.98  gnorm 0.000  36s
+step  113  reward 0.016  heldout 0.016  dead 0.88  tokens 442  trunc 0.98  gnorm 0.036  35s
+step  114  reward 0.000  heldout 0.000  dead 1.00  tokens 448  trunc 1.00  gnorm 0.000  36s
+step  115  reward 0.000  heldout 0.000  dead 1.00  tokens 448  trunc 1.00  gnorm 0.000  37s
+step  116  reward 0.000  heldout 0.000  dead 1.00  tokens 448  trunc 1.00  gnorm 0.000  36s
+step  117  reward 0.000  heldout 0.000  dead 1.00  tokens 448  trunc 1.00  gnorm 0.000  36s
+step  118  reward 0.000  heldout 0.000  dead 1.00  tokens 448  trunc 1.00  gnorm 0.000  36s
+step  119  reward 0.000  heldout 0.000  dead 1.00  tokens 448  trunc 1.00  gnorm 0.000  36s
+step  120  reward 0.000  heldout 0.000  dead 1.00  tokens 448  trunc 1.00  gnorm 0.000  36s
