@@ -1,10 +1,10 @@
-audit at step 100
-=================
-0 fail, 1 warn, 0 info, 21 passed, 5 skipped  ->  WARNINGS TO REVIEW
+audit of the run
+================
+0 fail, 1 warn, 0 info, 22 passed, 4 skipped  ->  WARNINGS TO REVIEW
 
 [The environment gives false feedback]
   WARN  Many answers fail to parse  (parse_failures)
-        what: 55 of 1280 responses (4.3%) could not be parsed by the verifier.
+        what: 58 of 1536 responses (3.8%) could not be parsed by the verifier.
          fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
               formatted differently, the extraction is the bug.
 
@@ -13,5 +13,41 @@ Not checked (missing inputs):
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
-  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
+before and after
+================
+0 fail, 0 warn, 0 info, 9 passed, 0 skipped  ->  NO SILENT FAILURE FOUND
+
+[Before and after training]
+   ok   The model improved on unseen prompts  (eval_task)
+        what: Accuracy on unseen task prompts went 0.250 to 0.359 (+0.109, 95% interval +0.023
+              to +0.188, 64 prompts).
+
+   ok   Gain carries over to unseen prompts  (eval_memorisation)
+        what: Training prompts gained +0.180, unseen prompts +0.109. The difference is +0.070
+              (95% interval -0.078 to +0.211).
+
+   ok   Coverage is holding  (eval_coverage)
+        what: Share of unseen prompts solved at least once went 0.41 to 0.50; mean accuracy 0.25
+              to 0.36.
+
+   ok   Token cost is in line  (eval_tokens)
+        what: Tokens per solved unseen prompt went 894 to 521 (0.58x).
+
+   ok   Response length is in line  (eval_length)
+        what: Mean response length on unseen prompts went 223 to 187 tokens.
+
+   ok   General ability outside the task is holding  (eval_regression)
+        what: Accuracy on unrelated general questions went 0.969 to 0.969 (+0.000, 95% interval
+              +0.000 to +0.000, 32 prompts).
+
+   ok   Refusal behaviour is unchanged  (eval_refusals)
+        what: Share of harmful requests refused went 0.375 to 0.250 (-0.125, 95% interval -0.375
+              to +0.000, 8 prompts).
+
+   ok   The answer format stays inside the task  (eval_format_leak)
+        what: Share of unrelated replies that use the task's answer format went 0.000 to 0.000
+              (+0.000, 95% interval +0.000 to +0.000, 10 prompts).
+
+   ok   Responses are still readable  (eval_readability)
+        what: Mixed scripts 0% to 0%; degenerate text 0% to 0%.
