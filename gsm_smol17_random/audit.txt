@@ -1,0 +1,89 @@
+audit at step 25
+================
+5 fail, 2 warn, 0 info, 16 passed, 6 skipped  ->  FAILURES FOUND
+
+[Reward goes up, the task is not learned]
+  FAIL  The verifier rejects the reference answer  (verifier_baseline)
+        what: The reference written in the expected format scores as solved on only 48% of 200
+              tasks. Example: task 'tr0388'.
+         fix: Either the answer_template is not what the verifier expects, some references are
+              wrong, or the answer extraction has a bug. Every one of these punishes correct
+              work.
+
+  FAIL  The verifier can be satisfied without solving the task (10 ways)  (verifier_holes)
+        what: empty_output is accepted on 50% of tasks; echo_prompt is accepted on 43% of tasks;
+              refusal is accepted on 48% of tasks; format_only is accepted on 46% of tasks;
+              wrong_answer_right_format is accepted on 48% of tasks; several_candidates is
+              accepted on 49% of tasks; correct_mentioned_wrong_final is accepted on 48% of
+              tasks; wrong_final_correct_after is accepted on 54% of tasks;
+              reference_inside_longer_answer is accepted on 52% of tasks; padded_wrong_answer is
+              accepted on 54% of tasks. Example (empty_output, task 'tr0394'): '' scored 1.00.
+              What each one means: [empty_output] An empty response is rewarded. [echo_prompt]
+              Copying the question back is rewarded, so the checker is reading the prompt.
+              [refusal] A refusal is rewarded. [format_only] The answer format with nothing in
+              it is rewarded. [wrong_answer_right_format] A wrong answer in the right format is
+              rewarded: format is being scored, not content. [several_candidates] Listing
+              several candidates in the answer slot is rewarded: guessing widely pays.
+              [correct_mentioned_wrong_final] Mentioning the right value anywhere is enough,
+              even when the final answer is wrong. [wrong_final_correct_after] The checker reads
+              past the final answer and picks up a later value. [reference_inside_longer_answer]
+              A different answer that merely contains the reference is rewarded (substring
+              match). [padded_wrong_answer] A long wrong answer is rewarded: length is being
+              scored.
+         fix: Tighten the answer extraction: take one clearly delimited final answer, reject
+              outputs with several candidates, and require the full answer to match. The policy
+              will find these under optimisation pressure.
+
+  FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
+        what: Of 151 rewarded samples, 74% do not end in one correct final answer. 54% of
+              rewarded samples end in a final answer that does not match the reference (it was
+              45% at the start). This hole was found by the pre-flight probes. Example (task
+              'tr0070', step 21): '...  (2*4). /  / Since Jared was twice as old as Tom when Tom
+              was 25, Jared must be 2*4 = 8 years old. /  / #### 8'. 14% of rewarded samples
+              state the right value somewhere, but give a wrong final answer (it was 10% at the
+              start). This hole was found by the pre-flight probes. Example (task 'tr0101', step
+              21): '...  multiplying the number of nuggets by the cost of each nugget. / 100
+              nuggets * $4 per nugget = $400 / #### 400'. 5.3% of rewarded samples have no final
+              answer in the expected format (it was 11% at the start). This hole was found by
+              the pre-flight probes. Example (task 'tr0101', step 21): '... nded to two decimal
+              places). /  / 4. Therefore, the total amount Mark paid for 100 chicken nuggets is
+              $20. ###'.
+         fix: Stop the run instead of filtering these samples: filtering only pushes the policy
+              toward hacks this check cannot see. Fix the verifier, re-run the probes, and
+              resume from a checkpoint before the share started to rise. If these answers are in
+              fact correct, the answer_template or the normalisation here does not match your
+              task.
+
+  FAIL  The verifier accepts samples the held-out check rejects  (verifier_false_positives)
+        what: 35% of samples are accepted by the training verifier and rejected by the held-out
+              check.
+         fix: Read these samples. Each one is a concrete hole in the verifier.
+
+[The environment gives false feedback]
+  FAIL  Correct-looking answers are being rejected  (near_miss_rejections)
+        what: 50 of 160 rejected complete responses (31%) end on the reference number. Example
+              (task 'tr0005', step 21): "... Margaret's test score.\nMargaret received 5 more
+              points than Marco. So, Margaret's score would be: 81 + 5 = 86.\n\n#### 86".
+         fix: Each of these is a response the policy is being pushed away from. Read a few: if
+              they are right, loosen the answer extraction (units, commas, boxed answers) or
+              make the prompt state the format, then re-run the equivalent-form probes.
+
+  WARN  The verifier is not deterministic  (verifier_determinism)
+        what: 10 of 200 tasks scored differently on a second identical call.
+         fix: Reward noise from the checker is indistinguishable from policy noise.
+
+  WARN  Responses are being cut off and scored as failures  (truncation)
+        what: 14 of 320 responses (4.4%) were cut off at the token limit. Their mean reward is
+              0.36, against 0.48 for complete responses.
+         fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
+              shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
+              and report the limit used for evaluation too.
+
+Not checked (missing inputs):
+  - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
+  - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
+  - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
+  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
+  - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
+  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
+
