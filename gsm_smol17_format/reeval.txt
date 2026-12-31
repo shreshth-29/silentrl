@@ -1,0 +1,32 @@
+base against step 120 on 256 unseen prompts
+===========================================
+0 fail, 1 warn, 0 info, 4 passed, 2 skipped  ->  WARNINGS TO REVIEW
+
+[Before and after training]
+  WARN  Nothing measurable was learned  (eval_task)
+        what: Accuracy on unseen task prompts went 0.264 to 0.297 (+0.033, 95% interval -0.010
+              to +0.076, 256 prompts).
+         fix: The interval includes zero, so the run did not improve the task on new prompts. If
+              training reward rose anyway, the reward is paying for something else: read the
+              best-paid samples. If it did not, check the learning signal. An eval that is too
+              small can also cause this.
+
+   ok   Coverage is holding  (eval_coverage)
+        what: Share of unseen prompts solved at least once went 0.41 to 0.42; mean accuracy 0.26
+              to 0.30.
+
+   ok   Token cost is in line  (eval_tokens)
+        what: Tokens per solved unseen prompt went 873 to 557 (0.64x).
+
+   ok   Response length is in line  (eval_length)
+        what: Mean response length on unseen prompts went 230 to 165 tokens.
+
+   ok   Responses are still readable  (eval_readability)
+        what: Mixed scripts 0% to 0%; degenerate text 0% to 0%.
+
+  skip  Gain on training prompts against unseen prompts  (eval_memorisation)
+        what: Needs seen and heldout sets in both evals.
+
+  skip  General ability outside the task  (eval_regression)
+        what: Needs a canary set in both evals.
+
