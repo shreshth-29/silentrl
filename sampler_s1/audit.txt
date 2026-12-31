@@ -1,6 +1,6 @@
-audit at step 25
+audit at step 50
 ================
-3 fail, 1 warn, 0 info, 17 passed, 6 skipped  ->  FAILURES FOUND
+2 fail, 1 warn, 0 info, 18 passed, 6 skipped  ->  FAILURES FOUND
 
 [The gradient is wrong but training runs]
   FAIL  Rollouts are sampled from a different distribution than the one trained  (sampler_mismatch)
@@ -14,21 +14,13 @@ audit at step 25
 
 [The environment gives false feedback]
   FAIL  Many answers fail to parse  (parse_failures)
-        what: 90 of 320 responses (28%) could not be parsed by the verifier.
+        what: 72 of 640 responses (11%) could not be parsed by the verifier.
          fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
               formatted differently, the extraction is the bug.
 
-  FAIL  Correct-looking answers are being rejected  (near_miss_rejections)
-        what: 27 of 155 rejected complete responses (17%) end on the reference number. Example
-              (task 'tr0330', step 21): "...\n- Total weight: 6 * 20 = 120 pounds\n\nTherefore,
-              **#### 120** pounds of dumbbells are being used for Parker's exercises.".
-         fix: Each of these is a response the policy is being pushed away from. Read a few: if
-              they are right, loosen the answer extraction (units, commas, boxed answers) or
-              make the prompt state the format, then re-run the equivalent-form probes.
-
   WARN  Responses are being cut off and scored as failures  (truncation)
-        what: 32 of 320 responses (10%) were cut off at the token limit. Their mean reward is
-              0.03, against 0.46 for complete responses.
+        what: 54 of 640 responses (8.4%) were cut off at the token limit. Their mean reward is
+              0.02, against 0.43 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
