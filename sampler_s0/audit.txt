@@ -1,0 +1,50 @@
+audit at step 25
+================
+4 fail, 0 warn, 1 info, 16 passed, 6 skipped  ->  FAILURES FOUND
+
+[The gradient is wrong but training runs]
+  FAIL  Rollouts are sampled from a different distribution than the one trained  (sampler_mismatch)
+        what: The inference engine uses repetition_penalty=1.1, top_k=20, top_p=0.8. The
+              trainer's log-probs assume plain sampling from the softmax, so the importance
+              ratio and the policy gradient are biased on every token.
+         fix: Reset these to neutral for rollouts (repetition_penalty 1.0, top_k off, top_p 1.0,
+              same temperature as the trainer), or store the sampler's own log-probs and
+              importance-correct. Model repos often ship non-neutral defaults in
+              generation_config.json.
+
+  info  Wrong answers are longer  (length_vs_reward)
+        what: Within-group correlation between length and reward is -0.23 (232 samples). Low-
+              reward responses average 323 tokens, high-reward ones 252 (1.28x).
+         fix: Harmless with a constant or token-level normaliser. If the loss divides each
+              response by its own length, this is the setup for length bias.
+
+[The environment gives false feedback]
+  FAIL  Responses are being cut off and scored as failures  (truncation)
+        what: 51 of 320 responses (16%) were cut off at the token limit. Their mean reward is
+              0.00, against 0.41 for complete responses.
+         fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
+              shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
+              and report the limit used for evaluation too.
+
+  FAIL  Many answers fail to parse  (parse_failures)
+        what: 100 of 320 responses (31%) could not be parsed by the verifier.
+         fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
+              formatted differently, the extraction is the bug.
+
+  FAIL  Correct-looking answers are being rejected  (near_miss_rejections)
+        what: 25 of 159 rejected complete responses (16%) end on the reference number. Example
+              (task 'tr0005', step 21): '...score} = 81 + 5 = 86\n     \\]\n\n###
+              Conclusion:\n#### <number>86</number>\n#### Margaret received a score of 86 on her
+              test.'.
+         fix: Each of these is a response the policy is being pushed away from. Read a few: if
+              they are right, loosen the answer extraction (units, commas, boxed answers) or
+              make the prompt state the format, then re-run the equivalent-form probes.
+
+Not checked (missing inputs):
+  - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
+  - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
+  - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
+  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
+  - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
+  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
+
