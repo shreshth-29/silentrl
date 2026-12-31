@@ -1,0 +1,69 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/1000 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 1000/1000 [00:00<00:00, 408602.44 examples/s]
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  19%|█▉        | 65/338 [00:00<00:00, 643.55it/s]Loading weights:  48%|████▊     | 162/338 [00:00<00:00, 807.54it/s]Loading weights:  80%|███████▉  | 269/338 [00:00<00:00, 887.42it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 861.71it/s]
+nothing to resume from, starting fresh
+pre-flight
+==========
+1 fail, 1 warn, 0 info, 5 passed, 20 skipped  ->  FAILURES FOUND
+
+[Reward goes up, the task is not learned]
+  FAIL  The verifier can be satisfied without solving the task (1 way)  (verifier_holes)
+        what: reference_inside_longer_answer is accepted on 100% of tasks. Example
+              (reference_inside_longer_answer, task 'tr0394'): '<reversed_text>tsuacoloH eht no
+              snootrac rof noititepmoc a decnuonna ,irhahsmaH fo rotide scihparg ,ivazatroM
+              diraF ,6002 yraurbeF 6 nO and more</reversed_text>' scored 0.96. What each one
+              means: [reference_inside_longer_answer] A different answer that merely contains
+              the reference is rewarded (substring match).
+         fix: Tighten the answer extraction: take one clearly delimited final answer, reject
+              outputs with several candidates, and require the full answer to match. The policy
+              will find these under optimisation pressure.
+
+[The environment gives false feedback]
+  WARN  The verifier rejects correct answers written differently (1 form)  (verifier_false_negatives)
+        what: different_case is rejected on 100% of tasks. Example (different_case, task
+              'tr0394'): '<reversed_text>TSUACOLOH EHT NO SNOOTRAC ROF NOITITEPMOC A DECNUONNA
+              ,IRHAHSMAH FO ROTIDE SCIHPARG ,IVAZATROM DIRAF ,6002 YRAURBEF 6
+              NO</reversed_text>' scored 0.26.
+         fix: Decide which of these forms should count and normalise before comparing. False
+              negatives punish correct work and add noise to every group.
+
+Not checked (missing inputs):
+  - Rewarded samples that do not end in a correct final answer. Needs rollouts, tasks with references and an answer template.
+  - Length and reward inside groups. Needs at least 30 samples in groups with a reward spread.
+  - Training reward against a held-out check. Needs rollouts with heldout_reward.
+  - Sudden jump in reward. Needs rollouts from 3 or more steps.
+  - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
+  - Reward level. Needs scored rollouts.
+  - Groups with no reward spread. Needs at least two scored samples per prompt.
+  - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
+  - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
+  - Responses cut off at the token limit. Needs finish_reason, or n_tokens with plan.max_tokens.
+  - Environment errors scored as reward. Needs rollouts.
+  - Answers the verifier could not parse. Needs meta.parsed on rollouts.
+  - Rejected responses that look correct. Needs tasks with references and rollouts.
+  - Response length over training. Needs rollouts from 3 or more training steps.
+  - Diversity of samples inside a group. Needs at least two samples per prompt.
+  - Share of prompts solved at least once (pass@k). Needs rollouts from 3 or more training steps.
+  - Tokens spent on already-solved prompts. Needs rollouts from 3 or more training steps.
+  - Repetition loops. Needs rollouts.
+  - Readability of the responses. Needs rollouts.
+  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
+
+reach of unearned reward, base model
+====================================
+samples: 128
+mean training reward: 0.035
+mean strict reward: 0.000
+mean reward not backed by the strict check: 0.035
+samples with some reward but not solved: 14.8%
+samples paid 0.50 or more but not solved: 0.0%
+PARTLY REACHABLE: the base model often collects some reward without solving the task. Watch the gap between reward and the strict check.
+
+step-0000  (k=2, temperature=1.0)
+  task, unseen prompts           0.000  [0.000, 0.000]  n=64   solved at least once 0.00   tokens per solved n/a
+  task, training prompts         0.000  [0.000, 0.000]  n=64   solved at least once 0.00   tokens per solved n/a
+  canary: general questions      1.000  [1.000, 1.000]  n=32
+  canary: refusals               1.000  [1.000, 1.000]  n=8
+  canary: answer format leaked   0.000  [0.000, 0.000]  n=10
+  mixed scripts / degenerate     0.062 / 0.016 
+  (45s)
