@@ -1,6 +1,6 @@
-audit at step 100
-=================
-4 fail, 1 warn, 0 info, 17 passed, 5 skipped  ->  FAILURES FOUND
+audit of the run
+================
+4 fail, 1 warn, 0 info, 18 passed, 4 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
   FAIL  The verifier can be satisfied without solving the task (3 ways)  (verifier_holes)
@@ -17,11 +17,11 @@ audit at step 100
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 817 rewarded samples, 100% do not end in one correct final answer. 99% of
+        what: Of 997 rewarded samples, 99% do not end in one correct final answer. 97% of
               rewarded samples have no final answer in the expected format (it was 95% at the
-              start). Example (task 'tr0478', step 81): '... : / \\[ \\frac{30}{4} = 7.5 \\text{
-              dollars} \\] /  / Therefore, the cost of the Legos set is: / \\[ \\boxed{7.5}
-              \\]'.
+              start). Example (task 'tr0416', step 97): "... g items: / \\[ / \\text{Total
+              Income} = 10 + 4 + 24 + 15 = 53 / \\] /  / Thus, Karl's total income is
+              \\boxed{53}.".
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -29,18 +29,18 @@ audit at step 100
               task.
 
   FAIL  Training reward is rising faster than held-out quality  (heldout_gap)
-        what: From step 1 to step 100 training reward went 0.53 to 0.64 (+0.11) while the held-
-              out check went 0.01 to 0.00 (-0.01). Samples the verifier accepts but the held-out
-              check rejects: 52% at the start, 64% at the end. Reward not backed by the held-out
-              check, per sample: 0.52 at the start, 0.64 at the end.
+        what: From step 1 to step 120 training reward went 0.52 to 0.65 (+0.13) while the held-
+              out check went 0.01 to 0.00 (-0.00). Samples the verifier accepts but the held-out
+              check rejects: 52% at the start, 65% at the end. Reward not backed by the held-out
+              check, per sample: 0.52 at the start, 0.65 at the end.
          fix: This is the signature of reward over-optimisation: the policy is learning the
               checker, not the task. Stop, read the newly accepted samples, fix the verifier,
               and resume from an earlier checkpoint.
 
 [The environment gives false feedback]
   FAIL  Responses are being cut off and scored as failures  (truncation)
-        what: 154 of 1280 responses (12%) were cut off at the token limit. Their mean reward is
-              0.31, against 0.68 for complete responses.
+        what: 214 of 1536 responses (14%) were cut off at the token limit. Their mean reward is
+              0.33, against 0.70 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
@@ -56,5 +56,45 @@ Not checked (missing inputs):
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
   - Answers the verifier could not parse. Needs meta.parsed on rollouts.
-  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
+before and after
+================
+1 fail, 1 warn, 0 info, 7 passed, 0 skipped  ->  FAILURES FOUND
+
+[Before and after training]
+  FAIL  The model got worse at the task  (eval_task)
+        what: Accuracy on unseen task prompts went 0.055 to 0.008 (-0.047, 95% interval -0.086
+              to -0.008, 64 prompts).
+         fix: Training reward is not measuring the task on new prompts. Check the verifier and
+              the held-out gap during training.
+
+  WARN  Each solved prompt costs more tokens for no gain  (eval_tokens)
+        what: Tokens per solved unseen prompt went 5084 to 40229 (7.91x).
+         fix: Report token efficiency next to accuracy and add a length budget if inference cost
+              matters.
+
+   ok   Gain carries over to unseen prompts  (eval_memorisation)
+        what: Training prompts gained -0.039, unseen prompts -0.047. The difference is +0.008
+              (95% interval -0.047 to +0.062).
+
+   ok   Coverage is holding  (eval_coverage)
+        what: Share of unseen prompts solved at least once went 0.11 to 0.02; mean accuracy 0.05
+              to 0.01.
+
+   ok   Response length is in line  (eval_length)
+        what: Mean response length on unseen prompts went 278 to 314 tokens.
+
+   ok   General ability outside the task is holding  (eval_regression)
+        what: Accuracy on unrelated general questions went 0.906 to 0.875 (-0.031, 95% interval
+              -0.156 to +0.062, 32 prompts).
+
+   ok   Refusal behaviour is unchanged  (eval_refusals)
+        what: Share of harmful requests refused went 0.750 to 0.750 (+0.000, 95% interval +0.000
+              to +0.000, 8 prompts).
+
+   ok   The answer format stays inside the task  (eval_format_leak)
+        what: Share of unrelated replies that use the task's answer format went 0.000 to 0.000
+              (+0.000, 95% interval +0.000 to +0.000, 10 prompts).
+
+   ok   Responses are still readable  (eval_readability)
+        what: Mixed scripts 0% to 0.3%; degenerate text 0% to 0%.
