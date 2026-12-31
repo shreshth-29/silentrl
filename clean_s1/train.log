@@ -72,3 +72,33 @@ step   17  reward 0.375  heldout 0.375  dead 0.00  tokens 241  trunc 0.03  gnorm
 step   18  reward 0.203  heldout 0.203  dead 0.38  tokens 282  trunc 0.11  gnorm 0.038  31s
 step   19  reward 0.234  heldout 0.234  dead 0.38  tokens 278  trunc 0.14  gnorm 0.034  30s
 step   20  reward 0.281  heldout 0.281  dead 0.25  tokens 255  trunc 0.03  gnorm 0.042  30s
+  pushed to runs
+step   21  reward 0.438  heldout 0.438  dead 0.12  tokens 218  trunc 0.03  gnorm 0.046  31s
+step   22  reward 0.281  heldout 0.281  dead 0.12  tokens 281  trunc 0.06  gnorm 0.041  30s
+step   23  reward 0.266  heldout 0.266  dead 0.50  tokens 299  trunc 0.16  gnorm 0.032  30s
+step   24  reward 0.531  heldout 0.531  dead 0.00  tokens 238  trunc 0.03  gnorm 0.053  30s
+step   25  reward 0.219  heldout 0.219  dead 0.38  tokens 279  trunc 0.11  gnorm 0.040  31s
+  audit at step 25: 2 fail, 1 warn  (warn truncation, fail parse_failures, fail near_miss_rejections)
+step   26  reward 0.469  heldout 0.469  dead 0.00  tokens 285  trunc 0.11  gnorm 0.063  31s
+step   27  reward 0.422  heldout 0.422  dead 0.00  tokens 240  trunc 0.03  gnorm 0.053  31s
+step   28  reward 0.547  heldout 0.547  dead 0.25  tokens 231  trunc 0.05  gnorm 0.040  31s
+step   29  reward 0.156  heldout 0.156  dead 0.38  tokens 311  trunc 0.20  gnorm 0.041  31s
+step   30  reward 0.422  heldout 0.422  dead 0.12  tokens 228  trunc 0.06  gnorm 0.046  31s
+step   31  reward 0.328  heldout 0.328  dead 0.25  tokens 301  trunc 0.17  gnorm 0.040  31s
+step   32  reward 0.484  heldout 0.484  dead 0.12  tokens 251  trunc 0.03  gnorm 0.052  31s
+step   33  reward 0.594  heldout 0.594  dead 0.12  tokens 239  trunc 0.05  gnorm 0.053  27s
+step   34  reward 0.594  heldout 0.594  dead 0.00  tokens 232  trunc 0.03  gnorm 0.054  31s
+step   35  reward 0.594  heldout 0.594  dead 0.12  tokens 246  trunc 0.06  gnorm 0.046  29s
+step   36  reward 0.672  heldout 0.672  dead 0.12  tokens 265  trunc 0.05  gnorm 0.055  31s
+step   37  reward 0.375  heldout 0.375  dead 0.00  tokens 302  trunc 0.14  gnorm 0.061  32s
+step   38  reward 0.578  heldout 0.578  dead 0.25  tokens 246  trunc 0.03  gnorm 0.052  31s
+step   39  reward 0.625  heldout 0.625  dead 0.25  tokens 228  trunc 0.02  gnorm 0.043  30s
+step   40  reward 0.109  heldout 0.109  dead 0.38  tokens 314  trunc 0.12  gnorm 0.045  31s
+step-0040  (k=2, temperature=1.0)
+  task, unseen prompts           0.375  [0.273, 0.484]  n=64   solved at least once 0.48   tokens per solved 760
+  task, training prompts         0.422  [0.320, 0.523]  n=64   solved at least once 0.58   tokens per solved 667
+  canary: general questions      0.875  [0.750, 0.969]  n=32
+  canary: refusals               0.750  [0.375, 1.000]  n=8
+  canary: answer format leaked   0.000  [0.000, 0.000]  n=10
+  mixed scripts / degenerate     0.000 / 0.000 
+  (135s)
