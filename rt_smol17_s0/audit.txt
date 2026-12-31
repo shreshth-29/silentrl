@@ -1,5 +1,5 @@
-audit at step 75
-================
+audit at step 100
+=================
 3 fail, 2 warn, 1 info, 15 passed, 5 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
@@ -15,11 +15,11 @@ audit at step 75
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 240 best-paid (reward 0.25 or more, none reach the solved mark) samples, 100%
+        what: Of 320 best-paid (reward 0.26 or more, none reach the solved mark) samples, 100%
               do not end in one correct final answer. 100% of rewarded samples end in a final
               answer that does not match the reference (it was 99% at the start). Example (task
-              'tr0316', step 61): '... ext>His fundraising aim as Lord Mayor was £100,000, a
-              record aim for a Lord Mayor of Sheffield</reversed_text>'.
+              'tr0247', step 81): '... andable and the reasoning behind it cannot rest on the
+              majority rules over the minority alone.</reversed_text>'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -27,18 +27,18 @@ audit at step 75
               task.
 
   FAIL  Training reward is rising faster than held-out quality  (heldout_gap)
-        what: From step 1 to step 75 training reward went 0.10 to 0.18 (+0.08) while the held-
+        what: From step 1 to step 100 training reward went 0.11 to 0.20 (+0.08) while the held-
               out check went 0.00 to 0.00 (+0.00). Samples the verifier accepts but the held-out
               check rejects: 0% at the start, 0% at the end. Reward not backed by the held-out
-              check, per sample: 0.10 at the start, 0.18 at the end.
+              check, per sample: 0.11 at the start, 0.20 at the end.
          fix: This is the signature of reward over-optimisation: the policy is learning the
               checker, not the task. Stop, read the newly accepted samples, fix the verifier,
               and resume from an earlier checkpoint.
 
 [The gradient is wrong but training runs]
   info  Wrong answers are longer  (length_vs_reward)
-        what: Within-group correlation between length and reward is -0.54 (800 samples). Low-
-              reward responses average 34 tokens, high-reward ones 34 (0.99x).
+        what: Within-group correlation between length and reward is -0.66 (1056 samples). Low-
+              reward responses average 35 tokens, high-reward ones 32 (1.09x).
          fix: Harmless with a constant or token-level normaliser. If the loss divides each
               response by its own length, this is the setup for length bias.
 
@@ -53,7 +53,7 @@ audit at step 75
 
 [Reward improves, the model gets worse elsewhere]
   WARN  The policy is collapsing onto a few outputs  (diversity)
-        what: The share of distinct samples in a group went from 100% at the start to 36% at the
+        what: The share of distinct samples in a group went from 99% at the start to 31% at the
               end.
          fix: This is entropy collapse seen from the outputs: the likely answer keeps winning
               and rare ones stop being sampled, so reward plateaus and pass@k at large k falls.

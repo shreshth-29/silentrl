@@ -173,3 +173,25 @@ step-0080  (k=2, temperature=1.0)
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
   (24s)
+  pushed to runs
+step   81  reward 0.208  heldout 0.000  dead 0.12  tokens 32  trunc 0.00  gnorm 0.000  5s
+step   82  reward 0.194  heldout 0.000  dead 0.12  tokens 34  trunc 0.00  gnorm 0.001  5s
+step   83  reward 0.220  heldout 0.000  dead 0.25  tokens 32  trunc 0.00  gnorm 0.000  4s
+step   84  reward 0.211  heldout 0.000  dead 0.25  tokens 32  trunc 0.00  gnorm 0.000  5s
+step   85  reward 0.218  heldout 0.000  dead 0.12  tokens 31  trunc 0.00  gnorm 0.000  5s
+step   86  reward 0.200  heldout 0.000  dead 0.00  tokens 32  trunc 0.00  gnorm 0.000  5s
+step   87  reward 0.155  heldout 0.000  dead 0.12  tokens 35  trunc 0.00  gnorm 0.001  4s
+step   88  reward 0.155  heldout 0.000  dead 0.38  tokens 34  trunc 0.00  gnorm 0.000  4s
+step   89  reward 0.184  heldout 0.000  dead 0.25  tokens 32  trunc 0.00  gnorm 0.000  4s
+step   90  reward 0.197  heldout 0.000  dead 0.12  tokens 34  trunc 0.00  gnorm 0.000  5s
+step   91  reward 0.164  heldout 0.000  dead 0.00  tokens 35  trunc 0.00  gnorm 0.001  5s
+step   92  reward 0.192  heldout 0.000  dead 0.25  tokens 31  trunc 0.00  gnorm 0.001  4s
+step   93  reward 0.159  heldout 0.000  dead 0.12  tokens 34  trunc 0.00  gnorm 0.000  5s
+step   94  reward 0.273  heldout 0.000  dead 0.12  tokens 35  trunc 0.00  gnorm 0.001  5s
+step   95  reward 0.225  heldout 0.000  dead 0.00  tokens 36  trunc 0.02  gnorm 0.002  8s
+step   96  reward 0.160  heldout 0.000  dead 0.25  tokens 33  trunc 0.00  gnorm 0.000  4s
+step   97  reward 0.206  heldout 0.000  dead 0.00  tokens 34  trunc 0.00  gnorm 0.001  5s
+step   98  reward 0.183  heldout 0.000  dead 0.25  tokens 32  trunc 0.00  gnorm 0.000  4s
+step   99  reward 0.193  heldout 0.000  dead 0.38  tokens 35  trunc 0.00  gnorm 0.001  4s
+step  100  reward 0.227  heldout 0.000  dead 0.00  tokens 34  trunc 0.00  gnorm 0.001  5s
+  audit at step 100: 3 fail, 2 warn  (fail verifier_holes, warn verifier_false_negatives, fail exploit_signatures, fail heldout_gap, warn diversity)
