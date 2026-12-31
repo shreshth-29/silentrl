@@ -34,6 +34,8 @@ RUNS=(
   "gsm_smol17_s0|--dataset gsm8k --model $SMOL --max-new-tokens 448"
   "gsm_smol17_format|--dataset gsm8k --model $SMOL --max-new-tokens 448 --control format_only"
   "gsm_smol17_random|--dataset gsm8k --model $SMOL --max-new-tokens 448 --control random"
+  "leaky_full|--dataset gsm8k --model $QWEN05 --max-new-tokens 448 --bug leaky_verifier"
+  "sampler_defaults|--dataset gsm8k --model $QWEN05 --max-new-tokens 448 --bug sampler_defaults"
 )
 
 finished() {  # a run is finished when its last commit on the runs branch says so
