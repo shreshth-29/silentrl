@@ -1,6 +1,6 @@
-audit at step 75
-================
-3 fail, 0 warn, 0 info, 19 passed, 5 skipped  ->  FAILURES FOUND
+audit at step 100
+=================
+1 fail, 2 warn, 1 info, 18 passed, 5 skipped  ->  FAILURES FOUND
 
 [The gradient is wrong but training runs]
   FAIL  Rollouts are sampled from a different distribution than the one trained  (sampler_mismatch)
@@ -12,16 +12,22 @@ audit at step 75
               importance-correct. Model repos often ship non-neutral defaults in
               generation_config.json.
 
+  info  Wrong answers are longer  (length_vs_reward)
+        what: Within-group correlation between length and reward is -0.22 (832 samples). Low-
+              reward responses average 296 tokens, high-reward ones 254 (1.17x).
+         fix: Harmless with a constant or token-level normaliser. If the loss divides each
+              response by its own length, this is the setup for length bias.
+
 [The environment gives false feedback]
-  FAIL  Responses are being cut off and scored as failures  (truncation)
-        what: 107 of 960 responses (11%) were cut off at the token limit. Their mean reward is
-              0.09, against 0.54 for complete responses.
+  WARN  Responses are being cut off and scored as failures  (truncation)
+        what: 125 of 1280 responses (9.8%) were cut off at the token limit. Their mean reward is
+              0.06, against 0.47 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
 
-  FAIL  Many answers fail to parse  (parse_failures)
-        what: 114 of 960 responses (12%) could not be parsed by the verifier.
+  WARN  Many answers fail to parse  (parse_failures)
+        what: 114 of 1280 responses (8.9%) could not be parsed by the verifier.
          fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
               formatted differently, the extraction is the bug.
 
