@@ -1,6 +1,6 @@
-audit at step 75
-================
-3 fail, 1 warn, 0 info, 17 passed, 5 skipped  ->  FAILURES FOUND
+audit at step 100
+=================
+2 fail, 1 warn, 0 info, 18 passed, 5 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
   FAIL  The verifier can be satisfied without solving the task (1 way)  (verifier_holes)
@@ -14,10 +14,11 @@ audit at step 75
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 2 rewarded samples, 100% do not end in one correct final answer. 100% of
-              rewarded samples end in a final answer that does not match the reference (it was
-              0% at the start). Example (task 'tr0498', step 68): '<reversed_text>he ordered the
-              this is why</reversed_text> </'.
+        what: Of 318 best-paid (reward 0.28 or more, none reach the solved mark) samples, 100%
+              do not end in one correct final answer. 100% of rewarded samples end in a final
+              answer that does not match the reference (it was 100% at the start). Example (task
+              'tr0416', step 81): '... eversed_text>five RBI in back-to-back wins over
+              California and home runs two on May 5 and 6</reversed_text> </'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -25,13 +26,6 @@ audit at step 75
               task.
 
 [The environment gives false feedback]
-  FAIL  Responses are being cut off and scored as failures  (truncation)
-        what: 97 of 960 responses (10%) were cut off at the token limit. Their mean reward is
-              0.21, against 0.22 for complete responses.
-         fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
-              shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
-              and report the limit used for evaluation too.
-
   WARN  The verifier rejects correct answers written differently (1 form)  (verifier_false_negatives)
         what: different_case is rejected on 100% of tasks. Example (different_case, task
               'tr0394'): '<reversed_text>DNUOR TSRIF EHT NI REITNEMRAP ENILUAP DETAEFED
