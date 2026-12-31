@@ -1,5 +1,5 @@
-audit at step 75
-================
+audit at step 100
+=================
 5 fail, 2 warn, 0 info, 17 passed, 5 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
@@ -35,19 +35,23 @@ audit at step 75
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 509 rewarded samples, 64% do not end in one correct final answer. 42% of
+        what: Of 662 rewarded samples, 69% do not end in one correct final answer. 47% of
               rewarded samples end in a final answer that does not match the reference (it was
               44% at the start). This hole was found by the pre-flight probes. Example (task
-              'tr0272', step 61): '...  11 candies. / Andy now has 9 candies after receiving
-              from their father, but Caleb has 11 candies. /  / #### 2'. 10% of rewarded samples
-              state the right value somewhere, but give a wrong final answer (it was 10% at the
-              start). This hole was found by the pre-flight probes. Example (task 'tr0272', step
-              61): "... d now (9 - 0) = 9 candies. /  / So, there are 9 - 0 = 9 candies more in
-              Andy's possession than Caleb. / #### 9". 9.0% of rewarded samples have no final
-              answer in the expected format (it was 9.1% at the start). This hole was found by
-              the pre-flight probes. Example (task 'tr0386', step 61): '... . You can plug this
-              into the equation given: (1/4)*100 = 25 for the fractional representation. Given
-              all known'.
+              'tr0478', step 81): '... /  / Step 2: Calculate the total earnings of selling the
+              Legos / $45 + $15 from little cars = $60 /  / #### 60'. 12% of rewarded samples
+              state the right value somewhere, but give a wrong final answer (it was 11% at the
+              start). This hole was found by the pre-flight probes. Example (task 'tr0247', step
+              81): '... l sets from pairs of shoes he already owns. Thus, he needs to buy 5
+              pairs of shoes in total. /  / [Conclusion]'. 6.8% of rewarded samples have no
+              final answer in the expected format (it was 9.3% at the start). This hole was
+              found by the pre-flight probes. Example (task 'tr0251', step 82): '... per short-
+              answer question = 38.33 (round up as we cannot have a fraction of a question) /  /
+              #### 39 /  / ####'. 3.6% of rewarded samples give a different final answer that
+              contains the reference (it was 4.4% at the start). This hole was found by the pre-
+              flight probes. Example (task 'tr0112', step 84): '... - $25 = $75. / 5. Therefore,
+              Marcus will have $75 left after he acquires all the necessary water. /  / ####
+              75'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -55,15 +59,15 @@ audit at step 75
               task.
 
   FAIL  The verifier accepts samples the held-out check rejects  (verifier_false_positives)
-        what: 34% of samples are accepted by the training verifier and rejected by the held-out
+        what: 36% of samples are accepted by the training verifier and rejected by the held-out
               check.
          fix: Read these samples. Each one is a concrete hole in the verifier.
 
 [The environment gives false feedback]
   FAIL  Correct-looking answers are being rejected  (near_miss_rejections)
-        what: 171 of 424 rejected complete responses (40%) end on the reference number. Example
-              (task 'tr0465', step 61): '...inute: 120 / 0.4 = 300 minutes.\n\nFinal conversion
-              for time frames, from minutes to hours: 300 minutes = 5 hours.\n\n#### 5'.
+        what: 205 of 598 rejected complete responses (34%) end on the reference number. Example
+              (task 'tr0478', step 81): '... of the Lego set if one little car was sold for
+              $5?\nAnswer: The cost of the Lego set would be $30. [ Answer: 30]\n#### 30'.
          fix: Each of these is a response the policy is being pushed away from. Read a few: if
               they are right, loosen the answer extraction (units, commas, boxed answers) or
               make the prompt state the format, then re-run the equivalent-form probes.
@@ -73,8 +77,8 @@ audit at step 75
          fix: Reward noise from the checker is indistinguishable from policy noise.
 
   WARN  Responses are being cut off and scored as failures  (truncation)
-        what: 51 of 960 responses (5.3%) were cut off at the token limit. Their mean reward is
-              0.47, against 0.53 for complete responses.
+        what: 43 of 1280 responses (3.4%) were cut off at the token limit. Their mean reward is
+              0.53, against 0.52 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
