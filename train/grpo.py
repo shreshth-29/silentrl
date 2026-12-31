@@ -584,6 +584,10 @@ def main(argv=None) -> int:
                   if "lora_" in n_)
         if abs(want - got) > 1e-3 * max(1.0, want):  # the weights in the file must be in the model
             raise SystemExit("resume failed: the checkpoint did not load into the adapter")
+        if resume["step"] >= a.steps and (out / "evals" / "final" / "eval.json").exists():
+            print(f"{out.name} already finished at step {resume['step']}, nothing to do",
+                  flush=True)
+            return 0
         print(f"resuming {out.name} from step {resume['step']}", flush=True)
     elif a.resume:
         print("nothing to resume from, starting fresh", flush=True)
