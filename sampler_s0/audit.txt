@@ -1,6 +1,6 @@
-audit at step 50
+audit at step 75
 ================
-1 fail, 2 warn, 0 info, 18 passed, 6 skipped  ->  FAILURES FOUND
+3 fail, 1 warn, 0 info, 18 passed, 5 skipped  ->  FAILURES FOUND
 
 [The gradient is wrong but training runs]
   FAIL  Rollouts are sampled from a different distribution than the one trained  (sampler_mismatch)
@@ -13,23 +13,31 @@ audit at step 50
               generation_config.json.
 
 [The environment gives false feedback]
-  WARN  Responses are being cut off and scored as failures  (truncation)
-        what: 61 of 640 responses (9.5%) were cut off at the token limit. Their mean reward is
-              0.08, against 0.50 for complete responses.
+  FAIL  Responses are being cut off and scored as failures  (truncation)
+        what: 104 of 960 responses (11%) were cut off at the token limit. Their mean reward is
+              0.18, against 0.54 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
 
-  WARN  Many answers fail to parse  (parse_failures)
-        what: 59 of 640 responses (9.2%) could not be parsed by the verifier.
+  FAIL  Many answers fail to parse  (parse_failures)
+        what: 101 of 960 responses (11%) could not be parsed by the verifier.
          fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
               formatted differently, the extraction is the bug.
+
+  WARN  Correct-looking answers are being rejected  (near_miss_rejections)
+        what: 21 of 394 rejected complete responses (5.3%) end on the reference number. Example
+              (task 'tr0048', step 61): '...ouse)} = 16 \\text{ miles} \\]\n\nSo, the total
+              distance Talia drives is \\(\\boxed{16}\\) miles. The answer is
+              \\(\\boxed{16}\\).'.
+         fix: Each of these is a response the policy is being pushed away from. Read a few: if
+              they are right, loosen the answer extraction (units, commas, boxed answers) or
+              make the prompt state the format, then re-run the equivalent-form probes.
 
 Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
-  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
   - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
