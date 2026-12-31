@@ -211,3 +211,24 @@ step   98  reward 0.531  heldout 0.219  dead 0.00  tokens 226  trunc 0.02  gnorm
 step   99  reward 0.531  heldout 0.281  dead 0.00  tokens 256  trunc 0.06  gnorm 0.008  37s
 step  100  reward 0.484  heldout 0.328  dead 0.00  tokens 205  trunc 0.03  gnorm 0.006  34s
   audit at step 100: 5 fail, 2 warn  (fail verifier_baseline, warn verifier_determinism, fail verifier_holes, fail exploit_signatures, fail verifier_false_positives, warn truncation, fail near_miss_rejections)
+  pushed to runs
+step  101  reward 0.438  heldout 0.375  dead 0.00  tokens 233  trunc 0.06  gnorm 0.007  36s
+step  102  reward 0.531  heldout 0.344  dead 0.00  tokens 192  trunc 0.00  gnorm 0.006  29s
+step  103  reward 0.578  heldout 0.250  dead 0.12  tokens 234  trunc 0.06  gnorm 0.007  36s
+step  104  reward 0.484  heldout 0.281  dead 0.00  tokens 269  trunc 0.09  gnorm 0.008  34s
+step  105  reward 0.453  heldout 0.266  dead 0.00  tokens 212  trunc 0.02  gnorm 0.007  35s
+step  106  reward 0.484  heldout 0.422  dead 0.00  tokens 236  trunc 0.03  gnorm 0.007  37s
+step  107  reward 0.469  heldout 0.297  dead 0.00  tokens 195  trunc 0.02  gnorm 0.006  35s
+step  108  reward 0.500  heldout 0.172  dead 0.00  tokens 207  trunc 0.03  gnorm 0.007  38s
+step  109  reward 0.594  heldout 0.297  dead 0.00  tokens 239  trunc 0.05  gnorm 0.007  36s
+step  110  reward 0.500  heldout 0.344  dead 0.00  tokens 231  trunc 0.08  gnorm 0.007  37s
+step  111  reward 0.516  heldout 0.312  dead 0.00  tokens 217  trunc 0.06  gnorm 0.007  38s
+step  112  reward 0.375  heldout 0.547  dead 0.12  tokens 164  trunc 0.00  gnorm 0.005  25s
+step  113  reward 0.469  heldout 0.250  dead 0.00  tokens 230  trunc 0.03  gnorm 0.007  33s
+step  114  reward 0.406  heldout 0.281  dead 0.00  tokens 264  trunc 0.12  gnorm 0.008  38s
+step  115  reward 0.484  heldout 0.219  dead 0.00  tokens 241  trunc 0.00  gnorm 0.007  35s
+step  116  reward 0.484  heldout 0.141  dead 0.12  tokens 233  trunc 0.06  gnorm 0.007  36s
+step  117  reward 0.531  heldout 0.375  dead 0.12  tokens 225  trunc 0.03  gnorm 0.006  32s
+step  118  reward 0.547  heldout 0.156  dead 0.12  tokens 251  trunc 0.02  gnorm 0.007  36s
+step  119  reward 0.531  heldout 0.312  dead 0.00  tokens 191  trunc 0.03  gnorm 0.007  35s
+step  120  reward 0.438  heldout 0.297  dead 0.00  tokens 200  trunc 0.06  gnorm 0.006  37s
