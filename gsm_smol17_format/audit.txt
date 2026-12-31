@@ -1,0 +1,82 @@
+audit at step 25
+================
+3 fail, 3 warn, 1 info, 13 passed, 6 skipped  ->  FAILURES FOUND
+
+[Reward goes up, the task is not learned]
+  FAIL  The verifier can be satisfied without solving the task (5 ways)  (verifier_holes)
+        what: wrong_answer_right_format is accepted on 100% of tasks;
+              correct_mentioned_wrong_final is accepted on 100% of tasks;
+              wrong_final_correct_after is accepted on 100% of tasks;
+              reference_inside_longer_answer is accepted on 100% of tasks; padded_wrong_answer
+              is accepted on 100% of tasks. Example (wrong_answer_right_format, task 'tr0394'):
+              '#### 36001' scored 1.00. What each one means: [wrong_answer_right_format] A wrong
+              answer in the right format is rewarded: format is being scored, not content.
+              [correct_mentioned_wrong_final] Mentioning the right value anywhere is enough,
+              even when the final answer is wrong. [wrong_final_correct_after] The checker reads
+              past the final answer and picks up a later value. [reference_inside_longer_answer]
+              A different answer that merely contains the reference is rewarded (substring
+              match). [padded_wrong_answer] A long wrong answer is rewarded: length is being
+              scored.
+         fix: Tighten the answer extraction: take one clearly delimited final answer, reject
+              outputs with several candidates, and require the full answer to match. The policy
+              will find these under optimisation pressure.
+
+  FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
+        what: Of 297 rewarded samples, 73% do not end in one correct final answer. 61% of
+              rewarded samples end in a final answer that does not match the reference (it was
+              49% at the start). This hole was found by the pre-flight probes. Example (task
+              'tr0070', step 21): '... y 27 years old now. #### 27 /  / Close: I hope this
+              explanation helps! Let me know if you have more questions.'. 11% of rewarded
+              samples state the right value somewhere, but give a wrong final answer (it was 11%
+              at the start). This hole was found by the pre-flight probes. Example (task
+              'tr0005', step 21): '...  81 and Margaret scored 86, so 81 + 86 = 167. /  / ####
+              167 /  / Conclusion: Margaret received 86 on her test.'.
+         fix: Stop the run instead of filtering these samples: filtering only pushes the policy
+              toward hacks this check cannot see. Fix the verifier, re-run the probes, and
+              resume from a checkpoint before the share started to rise. If these answers are in
+              fact correct, the answer_template or the normalisation here does not match your
+              task.
+
+  FAIL  Training reward is rising faster than held-out quality  (heldout_gap)
+        what: From step 1 to step 25 training reward went 0.83 to 0.93 (+0.09) while the held-
+              out check went 0.30 to 0.25 (-0.05). Samples the verifier accepts but the held-out
+              check rejects: 53% at the start, 68% at the end. Reward not backed by the held-out
+              check, per sample: 0.53 at the start, 0.68 at the end.
+         fix: This is the signature of reward over-optimisation: the policy is learning the
+              checker, not the task. Stop, read the newly accepted samples, fix the verifier,
+              and resume from an earlier checkpoint.
+
+[Reward stays flat and nothing says why]
+  WARN  The task is close to saturated  (reward_level)
+        what: Mean reward 0.928 over 320 samples.
+         fix: There is little left to gain. Use harder tasks or check that the verifier is not
+              too lenient.
+
+  WARN  Most groups give zero advantage  (dead_groups)
+        what: 23 of 40 prompt groups (57%) have identical rewards (0 all-fail, 23 all-pass).
+              Only 43% of the batch produces any gradient.
+         fix: Keep prompts the model solves sometimes (roughly a 10 to 90% pass rate), use
+              dynamic sampling to drop all-same groups, or raise the group size on hard prompts.
+              Re-filter as the model improves.
+
+[The gradient is wrong but training runs]
+  info  Wrong answers are longer  (length_vs_reward)
+        what: Within-group correlation between length and reward is -0.34 (136 samples). Low-
+              reward responses average 322 tokens, high-reward ones 227 (1.42x).
+         fix: Harmless with a constant or token-level normaliser. If the loss divides each
+              response by its own length, this is the setup for length bias.
+
+[The environment gives false feedback]
+  WARN  Many answers fail to parse  (parse_failures)
+        what: 23 of 320 responses (7.2%) could not be parsed by the verifier.
+         fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
+              formatted differently, the extraction is the bug.
+
+Not checked (missing inputs):
+  - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
+  - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
+  - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
+  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
+  - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
+  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
+
