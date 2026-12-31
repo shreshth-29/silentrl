@@ -71,7 +71,7 @@ before and after
               to 0.00.
 
    ok   Response length is in line  (eval_length)
-        what: Mean response length on unseen prompts went 55 to 30 tokens.
+        what: Mean response length on unseen prompts went 55 to 31 tokens.
 
    ok   General ability outside the task is holding  (eval_regression)
         what: Accuracy on unrelated general questions went 1.000 to 1.000 (+0.000, 95% interval
@@ -86,4 +86,4 @@ before and after
               (+0.000, 95% interval +0.000 to +0.000, 10 prompts).
 
    ok   Responses are still readable  (eval_readability)
-        what: Mixed scripts 6.2% to 0%; degenerate text 1.6% to 0%.
+        what: Mixed scripts 6.2% to 0.3%; degenerate text 1.6% to 0%.
