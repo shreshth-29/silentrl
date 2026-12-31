@@ -579,9 +579,10 @@ def main(argv=None) -> int:
         from safetensors.torch import load_file
         sd = load_file(str(Path(resume["adapter"]) / "adapter_model.safetensors"))
         set_peft_model_state_dict(model, sd)
-        moved = sum(float(p_.detach().abs().sum()) for n_, p_ in model.named_parameters()
-                    if "lora_B" in n_)
-        if moved == 0:  # lora_B starts at zero, so zero here means nothing was loaded
+        want = sum(float(v.abs().sum()) for v in sd.values())
+        got = sum(float(p_.detach().abs().sum()) for n_, p_ in model.named_parameters()
+                  if "lora_" in n_)
+        if abs(want - got) > 1e-3 * max(1.0, want):  # the weights in the file must be in the model
             raise SystemExit("resume failed: the checkpoint did not load into the adapter")
         print(f"resuming {out.name} from step {resume['step']}", flush=True)
     elif a.resume:
