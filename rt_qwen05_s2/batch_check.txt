@@ -1,0 +1,21 @@
+one training item, as the loss sees it
+======================================
+prompt tokens (no loss): 58
+completion tokens (loss): 33
+sampling stopped on its own: True
+last completion token is a stop token: True
+prompt text survives tokenising: True
+stop tokens inside the completion before the end: 0
+
+[NO LOSS] <|im_start|>system
+You are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Reverse the text character-by-character. Put your answer in <reversed_text> tags.
+
+Most funny dialogues in the series result from this contrast<|im_end|>
+<|im_start|>assistant
+
+
+[LOSS] <reversed_text result="discuss this scenario, difficult arguing is awkward, funny dialogue highlights subtle nuances, making people laugh easily when matched against others." /><|im_end|>
+
+problems: none
