@@ -199,6 +199,14 @@ def test_resume_continues_from_the_last_pushed_checkpoint(tiny, tmp_path, capsys
     assert (second / "evals" / "step-0000" / "eval.json").exists()
     assert (second / "evals" / "final" / "eval.json").exists()
 
+    again = tmp_path / "d" / "run"                              # score the checkpoint, no training
+    assert run(tiny, again, "--steps", "6", "--resume", "--reeval", "--n-heldout", "6",
+               *common) == 0
+    assert "unseen prompts" in (again / "reeval.txt").read_text()
+    msgs = subprocess.run(["git", "log", "--format=%s", "runs"], cwd=bare,
+                          capture_output=True, text=True).stdout
+    assert "run reeval finished" in msgs
+
     third = tmp_path / "c" / "fresh"                            # nothing pushed under this name
     assert run(tiny, third, "--steps", "2", "--resume", *common) == 0
     assert "nothing to resume from" in capsys.readouterr().out

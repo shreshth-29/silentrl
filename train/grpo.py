@@ -335,7 +335,7 @@ def push_run(out: Path, repo: str, branch: str, message: str, tries: int = 3) ->
             shutil.rmtree(dest, ignore_errors=True)
             dest.mkdir(parents=True)
             for f in ("metrics.jsonl", "plan.yaml", "preflight.txt", "audit.txt", "tasks.jsonl",
-                      "batch_check.txt", "reach.txt"):
+                      "batch_check.txt", "reach.txt", "reeval.txt"):
                 if (out / f).exists():
                     shutil.copy(out / f, dest / f)
             if (out / "evals").exists():
@@ -506,6 +506,10 @@ def main(argv=None) -> int:
                     "results there (needs GH_TOKEN in the environment)")
     ap.add_argument("--push-branch", default="runs")
     ap.add_argument("--push-every", type=int, default=20, help="push every N steps")
+    ap.add_argument("--reeval", action="store_true",
+                    help="with --resume: do not train. Score the base model and the pushed "
+                         "checkpoint on --n-heldout unseen prompts (use a larger number than "
+                         "the run did), compare them, push the result and stop.")
     ap.add_argument("--resume", action="store_true",
                     help="with --push-repo: continue this run from its last pushed checkpoint "
                          "(same --out name and same arguments). Starts fresh if there is none. "
@@ -584,7 +588,8 @@ def main(argv=None) -> int:
                   if "lora_" in n_)
         if abs(want - got) > 1e-3 * max(1.0, want):  # the weights in the file must be in the model
             raise SystemExit("resume failed: the checkpoint did not load into the adapter")
-        if resume["step"] >= a.steps and (out / "evals" / "final" / "eval.json").exists():
+        if (not a.reeval and resume["step"] >= a.steps
+                and (out / "evals" / "final" / "eval.json").exists()):
             print(f"{out.name} already finished at step {resume['step']}, nothing to do",
                   flush=True)
             return 0
@@ -627,6 +632,31 @@ def main(argv=None) -> int:
         evals.save(res, samples, out / "evals" / label)
         print(evals.format_summary(res), f"\n  ({time.time() - t0:.0f}s)", flush=True)
         return res
+
+    if a.reeval:
+        if not resume:
+            raise SystemExit("--reeval needs --resume and a pushed checkpoint for this run")
+
+        def score_on_heldout(label):
+            res, samples = evals.run_eval(
+                sampler, heldout=heldout, seen=None, verifier=strict, answer_template=template,
+                canary=None, k=a.eval_k, temperature=a.temperature,
+                max_tokens=a.max_new_tokens, label=label)
+            evals.save(res, samples, out / "evals" / label)
+            print(evals.format_summary(res), flush=True)
+            return res
+        with model.disable_adapter():
+            before = score_on_heldout(f"reeval-base-{len(heldout)}")
+        after = score_on_heldout(f"reeval-step-{resume['step']:04d}-{len(heldout)}")
+        txt = to_text(evals.compare(before, after),
+                      f"base against step {resume['step']} on {len(heldout)} unseen prompts",
+                      verbose=True)
+        print(txt, flush=True)
+        (out / "reeval.txt").write_text(txt + "\n", encoding="utf-8")
+        if a.push_repo:
+            ok = push_run(out, a.push_repo, a.push_branch, f"{out.name} reeval finished")
+            print("pushed reeval" if ok else "reeval push failed or no GH_TOKEN", flush=True)
+        return 0
 
     if a.reach_samples > 0 and not resume:
         k = min(len(train), max(1, a.reach_samples // a.group))
@@ -803,7 +833,12 @@ def main(argv=None) -> int:
     actx.probe_report = ctx.probe_report
     audit = to_text(run_checks(actx), "audit of the run")
     final = run_eval("final")
-    cmp = to_text(evals.compare(base, final), "before and after", verbose=True)
+    earlier = []
+    for d in sorted((out / "evals").glob("step-*")):
+        if d.name != "step-0000":
+            earlier.append({**evals.load(d), "label": d.name})
+    cmp = to_text(evals.compare(base, final) + [evals.peak_drop(earlier, final)],
+                  "before and after", verbose=True)
     print(audit, cmp, sep="\n", flush=True)
     (out / "audit.txt").write_text(audit + "\n" + cmp, encoding="utf-8")
     if a.push_repo:
