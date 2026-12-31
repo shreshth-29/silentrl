@@ -41,8 +41,8 @@ RUNS=(
 finished() {  # a run is finished when its last commit on the runs branch says so
   git ls-remote --exit-code "https://github.com/$REPO" runs >/dev/null 2>&1 || return 1
   local tmp; tmp="$(mktemp -d)"
-  git clone -q --depth 50 -b runs "https://github.com/$REPO" "$tmp" 2>/dev/null \
-    && git -C "$tmp" log --format=%s | grep -qx "$1 finished"
+  git clone -q --bare --filter=blob:none --single-branch -b runs "https://github.com/$REPO" "$tmp" 2>/dev/null \
+    && git -C "$tmp" log --format=%s runs | grep -qx "$1 finished"
   local rc=$?; rm -rf "$tmp"; return $rc
 }
 
