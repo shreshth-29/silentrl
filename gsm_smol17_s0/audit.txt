@@ -1,25 +1,33 @@
-audit at step 50
+audit at step 75
 ================
-1 fail, 1 warn, 0 info, 19 passed, 6 skipped  ->  FAILURES FOUND
+0 fail, 3 warn, 0 info, 19 passed, 5 skipped  ->  WARNINGS TO REVIEW
 
 [The environment gives false feedback]
-  FAIL  Many answers fail to parse  (parse_failures)
-        what: 77 of 640 responses (12%) could not be parsed by the verifier.
-         fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
-              formatted differently, the extraction is the bug.
-
   WARN  Responses are being cut off and scored as failures  (truncation)
-        what: 20 of 640 responses (3.1%) were cut off at the token limit. Their mean reward is
-              0.00, against 0.41 for complete responses.
+        what: 32 of 960 responses (3.3%) were cut off at the token limit. Their mean reward is
+              0.00, against 0.44 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
+
+  WARN  Many answers fail to parse  (parse_failures)
+        what: 75 of 960 responses (7.8%) could not be parsed by the verifier.
+         fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
+              formatted differently, the extraction is the bug.
+
+[Reward improves, the model gets worse elsewhere]
+  WARN  The policy is sharpening: fewer prompts are ever solved  (sharpening)
+        what: On 12 prompts, pass@1 went from 0.45 to 0.47 while the share solved by at least
+              one of about 8 samples went from 0.92 to 0.75.
+         fix: Short RL concentrates probability on answers the model already finds and stops
+              exploring the rest, so pass@1 rises while pass@k falls. If coverage matters, keep
+              exploration up (clip-higher, higher rollout temperature, dynamic sampling) and
+              report pass@k next to pass@1.
 
 Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
-  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
   - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
