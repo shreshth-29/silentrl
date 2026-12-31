@@ -1,28 +1,12 @@
-audit at step 75
-================
-0 fail, 3 warn, 0 info, 19 passed, 5 skipped  ->  WARNINGS TO REVIEW
+audit at step 100
+=================
+0 fail, 1 warn, 0 info, 21 passed, 5 skipped  ->  WARNINGS TO REVIEW
 
 [The environment gives false feedback]
-  WARN  Responses are being cut off and scored as failures  (truncation)
-        what: 32 of 960 responses (3.3%) were cut off at the token limit. Their mean reward is
-              0.00, against 0.44 for complete responses.
-         fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
-              shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
-              and report the limit used for evaluation too.
-
   WARN  Many answers fail to parse  (parse_failures)
-        what: 75 of 960 responses (7.8%) could not be parsed by the verifier.
+        what: 55 of 1280 responses (4.3%) could not be parsed by the verifier.
          fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
               formatted differently, the extraction is the bug.
-
-[Reward improves, the model gets worse elsewhere]
-  WARN  The policy is sharpening: fewer prompts are ever solved  (sharpening)
-        what: On 12 prompts, pass@1 went from 0.45 to 0.47 while the share solved by at least
-              one of about 8 samples went from 0.92 to 0.75.
-         fix: Short RL concentrates probability on answers the model already finds and stops
-              exploring the rest, so pass@1 rises while pass@k falls. If coverage matters, keep
-              exploration up (clip-higher, higher rollout temperature, dynamic sampling) and
-              report pass@k next to pass@1.
 
 Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
