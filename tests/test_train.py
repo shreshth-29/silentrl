@@ -174,3 +174,31 @@ def test_reverse_text_reward_pays_for_near_misses_and_reach_report_says_so(tiny,
     assert run(tiny, out, "--steps", "2", "--audit-every", "2", "--eval-every", "5",
                "--reach-samples", "16") == 0
     assert "samples: 16" in (out / "reach.txt").read_text()
+
+
+def test_resume_continues_from_the_last_pushed_checkpoint(tiny, tmp_path, capsys):
+    import subprocess
+    bare = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
+    common = ("--audit-every", "2", "--eval-every", "2", "--push-repo", str(bare),
+              "--push-every", "2", "--reach-samples", "0")
+    first = tmp_path / "a" / "run"
+    assert run(tiny, first, "--steps", "3", *common) == 0       # checkpoint lands at step 2
+    saved = subprocess.run(["git", "log", "--format=%s", "ckpt-run"], cwd=bare,
+                           capture_output=True, text=True).stdout.strip()
+    assert saved == "run checkpoint at step 2"                  # one commit, not a history
+    capsys.readouterr()
+
+    second = tmp_path / "b" / "run"                             # a new machine, same run name
+    assert run(tiny, second, "--steps", "6", "--resume", *common) == 0
+    assert "resuming run from step 2" in capsys.readouterr().out
+    steps = [json.loads(x)["step"] for x in open(second / "metrics.jsonl")]
+    assert steps == [1, 2, 3, 4, 5, 6]                          # step 3 of the dead session is redone
+    rsteps = sorted({json.loads(x)["step"] for x in open(second / "rollouts.jsonl")})
+    assert rsteps == [1, 2, 3, 4, 5, 6]
+    assert (second / "evals" / "step-0000" / "eval.json").exists()
+    assert (second / "evals" / "final" / "eval.json").exists()
+
+    third = tmp_path / "c" / "fresh"                            # nothing pushed under this name
+    assert run(tiny, third, "--steps", "2", "--resume", *common) == 0
+    assert "nothing to resume from" in capsys.readouterr().out
