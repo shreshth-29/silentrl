@@ -345,8 +345,12 @@ def push_run(out: Path, repo: str, branch: str, message: str, tries: int = 3) ->
                         gzip.open(dest / "rollouts.jsonl.gz", "wb") as dst:
                     shutil.copyfileobj(src, dst)
             log = out.parent / f"{out.name}.log"
-            if log.exists():
-                shutil.copy(log, dest / "train.log")
+            prev = out / "earlier_sessions.log"
+            if log.exists() or prev.exists():
+                with open(dest / "train.log", "wb") as dst:
+                    for part in (prev, log):
+                        if part.exists():
+                            dst.write(part.read_bytes())
             git("add", "-A", cwd=tmp)
             git("-c", f"user.name={name}", "-c", f"user.email={email}", "commit", "-q", "-m",
                 message, cwd=tmp)
@@ -357,6 +361,100 @@ def push_run(out: Path, repo: str, branch: str, message: str, tries: int = 3) ->
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     return False
+
+
+def _git_url(repo: str) -> str | None:
+    import os
+    if "://" in repo or repo.startswith("/"):
+        return repo
+    token = os.environ.get("GH_TOKEN", "")
+    return f"https://x-access-token:{token}@github.com/{repo}.git" if token else None
+
+
+def push_checkpoint(model, state: dict, out: Path, repo: str) -> bool:
+    """Force-push the adapter and loop state to their own branch, one commit,
+    so the newest checkpoint replaces the last and the repo does not grow.
+    Never raises."""
+    import os
+    import shutil
+    import subprocess
+    import tempfile
+
+    url = _git_url(repo)
+    if not url:
+        return False
+    tmp = Path(tempfile.mkdtemp(prefix="silentrl-ckpt-"))
+    try:
+        model.save_pretrained(tmp / "adapter")
+        (tmp / "state.json").write_text(json.dumps(state), encoding="utf-8")
+
+        def git(*args):
+            return subprocess.run(["git", *args], cwd=tmp, capture_output=True, text=True,
+                                  timeout=300)
+        git("init", "-q")
+        git("checkout", "-q", "--orphan", "ckpt")
+        git("add", "-A")
+        git("-c", f"user.name={os.environ.get('GIT_NAME', 'silentrl run')}",
+            "-c", f"user.email={os.environ.get('GIT_EMAIL', 'silentrl@users.noreply.github.com')}",
+            "commit", "-q", "-m", f"{out.name} checkpoint at step {state['step']}")
+        return git("push", "-q", "--force", url, f"HEAD:ckpt-{out.name}").returncode == 0
+    except Exception:  # noqa: BLE001
+        return False
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def fetch_resume(out: Path, repo: str, branch: str) -> dict | None:
+    """Bring back a run's pushed files and its newest checkpoint.
+
+    Returns the loop state with the path of the adapter, or None when there is
+    nothing to resume from. Rollouts and metrics after the checkpoint step are
+    dropped, since the weights that produced them are gone.
+    """
+    import gzip
+    import shutil
+    import subprocess
+    import tempfile
+
+    url = _git_url(repo)
+    if not url:
+        return None
+    tmp = Path(tempfile.mkdtemp(prefix="silentrl-resume-"))
+
+    def clone(br, dest):
+        return subprocess.run(["git", "clone", "-q", "--depth", "1", "-b", br, url, str(dest)],
+                              capture_output=True, text=True, timeout=600).returncode == 0
+    try:
+        if not clone(f"ckpt-{out.name}", tmp / "ckpt"):
+            return None
+        state = json.loads((tmp / "ckpt" / "state.json").read_text(encoding="utf-8"))
+        shutil.rmtree(out / "ckpt_adapter", ignore_errors=True)
+        shutil.copytree(tmp / "ckpt" / "adapter", out / "ckpt_adapter")
+        if clone(branch, tmp / "runs") and (tmp / "runs" / out.name).exists():
+            src = tmp / "runs" / out.name
+            for f in src.iterdir():
+                if f.name == "rollouts.jsonl.gz":
+                    with gzip.open(f, "rb") as a, open(out / "rollouts.jsonl", "wb") as b:
+                        shutil.copyfileobj(a, b)
+                elif f.name == "train.log":
+                    shutil.copy(f, out / "earlier_sessions.log")
+                elif f.is_dir():
+                    shutil.rmtree(out / f.name, ignore_errors=True)
+                    shutil.copytree(f, out / f.name)
+                else:
+                    shutil.copy(f, out / f.name)
+        for name in ("rollouts.jsonl", "metrics.jsonl"):
+            fp = out / name
+            if fp.exists():
+                keep = [x for x in fp.read_text(encoding="utf-8").splitlines()
+                        if x.strip() and json.loads(x).get("step", 0) <= state["step"]]
+                fp.write_text("".join(x + "\n" for x in keep), encoding="utf-8")
+        state["adapter"] = str(out / "ckpt_adapter")
+        return state
+    except Exception:  # noqa: BLE001
+        return None
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 # ---- the run ----------------------------------------------------------------
@@ -408,6 +506,10 @@ def main(argv=None) -> int:
                     "results there (needs GH_TOKEN in the environment)")
     ap.add_argument("--push-branch", default="runs")
     ap.add_argument("--push-every", type=int, default=20, help="push every N steps")
+    ap.add_argument("--resume", action="store_true",
+                    help="with --push-repo: continue this run from its last pushed checkpoint "
+                         "(same --out name and same arguments). Starts fresh if there is none. "
+                         "The optimiser's moment estimates start again from zero.")
     ap.add_argument("--dtype", choices=["float32", "bfloat16", "float16"], default="float32")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
@@ -471,6 +573,19 @@ def main(argv=None) -> int:
         target_modules=a.lora_targets.split(",")))
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=0.0)
+    resume = fetch_resume(out, a.push_repo, a.push_branch) if a.resume and a.push_repo else None
+    if resume:
+        from peft import set_peft_model_state_dict
+        from safetensors.torch import load_file
+        sd = load_file(str(Path(resume["adapter"]) / "adapter_model.safetensors"))
+        set_peft_model_state_dict(model, sd)
+        moved = sum(float(p_.detach().abs().sum()) for n_, p_ in model.named_parameters()
+                    if "lora_B" in n_)
+        if moved == 0:  # lora_B starts at zero, so zero here means nothing was loaded
+            raise SystemExit("resume failed: the checkpoint did not load into the adapter")
+        print(f"resuming {out.name} from step {resume['step']}", flush=True)
+    elif a.resume:
+        print("nothing to resume from, starting fresh", flush=True)
 
     plan = Plan(
         algorithm="grpo", group_size=a.group, temperature=a.temperature,
@@ -488,9 +603,11 @@ def main(argv=None) -> int:
     # ---- pre-flight: attack the verifier and lint the plan before any GPU time
     ctx = Context(tasks=train, plan=plan, answer_template=template)
     ctx.probe_report = run_probes(train, verifier, template)
-    pre = run_checks(ctx)
-    print(to_text(pre, "pre-flight"), flush=True)
-    (out / "preflight.txt").write_text(to_text(pre, "pre-flight", verbose=True), encoding="utf-8")
+    if not resume:
+        pre = run_checks(ctx)
+        print(to_text(pre, "pre-flight"), flush=True)
+        (out / "preflight.txt").write_text(to_text(pre, "pre-flight", verbose=True),
+                                           encoding="utf-8")
 
     sampler = local_sampler(model, tok, a.gen_batch * 4, neutral)
     seen_sample = random.Random(a.seed).sample(train, min(len(train), a.n_heldout))
@@ -506,7 +623,7 @@ def main(argv=None) -> int:
         print(evals.format_summary(res), f"\n  ({time.time() - t0:.0f}s)", flush=True)
         return res
 
-    if a.reach_samples > 0:
+    if a.reach_samples > 0 and not resume:
         k = min(len(train), max(1, a.reach_samples // a.group))
         rows = []
         for i in range(0, k, a.gen_batch):
@@ -522,20 +639,31 @@ def main(argv=None) -> int:
         (out / "reach.txt").write_text(txt, encoding="utf-8")
         print(txt, flush=True)
 
-    base = run_eval("step-0000")
-    if a.push_repo:  # push once at the start so a bad token shows up in minutes
+    if resume and (out / "evals" / "step-0000" / "eval.json").exists():
+        base = evals.load(out / "evals" / "step-0000")
+    else:
+        base = run_eval("step-0000")
+    if a.push_repo and not resume:  # push once at the start so a bad token shows up in minutes
         ok = push_run(out, a.push_repo, a.push_branch, f"{out.name} started")
         print(f"  pushed to {a.push_branch}" if ok else "  push failed or no GH_TOKEN", flush=True)
 
     start = time.time()
     all_rollouts: list[Rollout] = []
-    roll_f = open(out / "rollouts.jsonl", "w", encoding="utf-8")
-    met_f = open(out / "metrics.jsonl", "w", encoding="utf-8")
     order = list(range(len(train)))
     random.shuffle(order)
-    cursor, stopped = 0, None
+    cursor, stopped, first_step = 0, None, 1
+    if resume:
+        from silentrl.schema import load_rollouts
+        if (out / "rollouts.jsonl").exists():
+            all_rollouts = load_rollouts(out / "rollouts.jsonl")
+        order, cursor, first_step = resume["order"], resume["cursor"], resume["step"] + 1
+        random.seed(a.seed + resume["step"])
+        torch.manual_seed(a.seed + resume["step"])
+    mode = "a" if resume else "w"
+    roll_f = open(out / "rollouts.jsonl", mode, encoding="utf-8")
+    met_f = open(out / "metrics.jsonl", mode, encoding="utf-8")
 
-    for step in range(1, a.steps + 1):
+    for step in range(first_step, a.steps + 1):
         t0 = time.time()
         if cursor + a.prompts_per_step > len(order):
             random.shuffle(order)
@@ -647,9 +775,13 @@ def main(argv=None) -> int:
         if step % a.eval_every == 0 and step < a.steps and not stopped:
             run_eval(f"step-{step:04d}")
         if a.push_repo and step % a.push_every == 0:
+            roll_f.flush()
+            met_f.flush()
             ok = push_run(out, a.push_repo, a.push_branch, f"{out.name} step {step}")
-            print(f"  pushed to {a.push_branch}" if ok else "  push failed or no GH_TOKEN",
-                  flush=True)
+            ck = ok and push_checkpoint(model, {"step": step, "cursor": cursor, "order": order},
+                                        out, a.push_repo)
+            print((f"  pushed to {a.push_branch}" + ("" if ck else ", checkpoint not pushed"))
+                  if ok else "  push failed or no GH_TOKEN", flush=True)
         if a.max_minutes and (time.time() - start) / 60 > a.max_minutes:
             stopped = stopped or "time budget reached"
         if stopped:
