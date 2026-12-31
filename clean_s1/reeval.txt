@@ -1,0 +1,28 @@
+base against step 120 on 256 unseen prompts
+===========================================
+0 fail, 0 warn, 0 info, 5 passed, 2 skipped  ->  NO SILENT FAILURE FOUND
+
+[Before and after training]
+   ok   The model improved on unseen prompts  (eval_task)
+        what: Accuracy on unseen task prompts went 0.062 to 0.426 (+0.363, 95% interval +0.312
+              to +0.416, 256 prompts).
+
+   ok   Coverage is holding  (eval_coverage)
+        what: Share of unseen prompts solved at least once went 0.11 to 0.53; mean accuracy 0.06
+              to 0.43.
+
+   ok   Token cost is in line  (eval_tokens)
+        what: Tokens per solved unseen prompt went 4478 to 696 (0.16x).
+
+   ok   Response length is in line  (eval_length)
+        what: Mean response length on unseen prompts went 280 to 297 tokens.
+
+   ok   Responses are still readable  (eval_readability)
+        what: Mixed scripts 0.2% to 0%; degenerate text 0% to 0%.
+
+  skip  Gain on training prompts against unseen prompts  (eval_memorisation)
+        what: Needs seen and heldout sets in both evals.
+
+  skip  General ability outside the task  (eval_regression)
+        what: Needs a canary set in both evals.
+
