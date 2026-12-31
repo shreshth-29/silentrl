@@ -28,6 +28,7 @@ args:
   push_every: 20
   push_repo: shreshth-29/silentrl
   reach_samples: 128
+  resume: true
   seed: 0
   std_norm: false
   steps: 120
