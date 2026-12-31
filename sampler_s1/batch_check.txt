@@ -1,0 +1,36 @@
+one training item, as the loss sees it
+======================================
+prompt tokens (no loss): 84
+completion tokens (loss): 171
+sampling stopped on its own: True
+last completion token is a stop token: True
+prompt text survives tokenising: True
+stop tokens inside the completion before the end: 0
+
+[NO LOSS] <|im_start|>system
+You are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>
+<|im_start|>user
+In 10 years, Cornelia will be three times as old as Kilee. If Kilee is currently 20 years old, how old is Cornelia now?
+Think step by step. End your reply with '#### <number>' on its own line.<|im_end|>
+<|im_start|>assistant
+
+
+[LOSS] To determine Cornelia's current age, we can set up an equation based on the information given:
+
+- In 10 years, Cornelia's age = $C$ (where $C$ represents Cornelia's current age)
+- Kilee's current age = $20$
+- In 10 years, Cornelia's age = $3 \times 20$
+
+This means in 10 years, Cornelia will be twice as old as Kilee. Therefore, we have:
+
+\[ C + 10 = 2 \times (20) \]
+
+Simplifying this equation:
+
+\[ C + 10 = 40 \]
+\[ C = 40 - 10 \]
+\[ C = 30 \]
+
+So, Cornelia is currently **30** years old.<|im_end|>
+
+problems: none
