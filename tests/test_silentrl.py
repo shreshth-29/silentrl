@@ -533,3 +533,16 @@ def test_cli_eval_and_compare(tmp_path, server, capsys):
     assert (tmp_path / "a" / "samples.jsonl").exists()
     assert main(["compare", str(tmp_path / "a"), str(tmp_path / "b")]) == 0
     assert "silentrl compare: base -> after" in capsys.readouterr().out
+
+
+def test_peak_drop_flags_a_run_that_climbed_and_then_fell():
+    from silentrl.evals import peak_drop
+
+    def res(label, solved):
+        return {"label": label, "sets": {"heldout": [
+            {"id": f"p{i}", "rewards": [1.0 if i < solved else 0.0], "lengths": [10],
+             "errors": 0} for i in range(40)]}}
+    f = peak_drop([res("step-0040", 10), res("step-0080", 24)], res("final", 6))
+    assert f.severity == "fail" and "step-0080" in f.evidence
+    assert peak_drop([res("step-0040", 10), res("step-0080", 20)], res("final", 24)).severity == "pass"
+    assert peak_drop([], res("final", 24)).severity == "skip"

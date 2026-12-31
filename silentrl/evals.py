@@ -25,7 +25,7 @@ from typing import Callable
 import numpy as np
 
 from .checks.drift import _degenerate, _mixed_script
-from .findings import DEFAULT_THRESHOLDS, Finding, pct
+from .findings import DEFAULT_THRESHOLDS, Finding, pct, skip
 from .schema import Rollout, Task, read_jsonl
 from .signatures import split_template
 from .verifier import SafeVerifier
@@ -457,6 +457,29 @@ def compare(before: dict, after: dict, th: dict | None = None) -> list[Finding]:
                                f"{pct(tb['mixed_script'])}; degenerate text "
                                f"{pct(ta['degenerate'])} to {pct(tb['degenerate'])}."))
     return out
+
+
+def peak_drop(earlier: list[dict], final: dict) -> Finding:
+    """Was the model better at an earlier eval in the same run than at the end?
+
+    A before-and-after comparison cannot see a run that climbed and then fell.
+    """
+    name = "The final model against the best earlier eval"
+    best, best_p = None, None
+    for res in earlier:
+        p = _paired(res, final, "heldout")
+        if p is not None and (best_p is None or p["before"] > best_p["before"]):
+            best, best_p = res, p
+    if best_p is None:
+        return skip("eval_peak", CAT, name, "an earlier eval on unseen prompts")
+    ev = (f"Best earlier eval ({best.get('label', '?')}): {best_p['before']:.3f} on unseen "
+          f"prompts. Final: {best_p['after']:.3f} ({_move(best_p)}).")
+    if best_p["ci"][1] < 0:
+        return Finding("eval_peak", CAT, "fail", "The model was better earlier in the run", ev,
+                       "Keep the earlier checkpoint, then find what changed after it: look at "
+                       "truncation, response length and the gradient norm over the last steps.",
+                       {"diff": best_p["diff"], "best": best.get("label")})
+    return Finding("eval_peak", CAT, "pass", "The final model is not worse than earlier evals", ev)
 
 
 def save(result: dict, samples: list[dict], out: Path) -> None:
