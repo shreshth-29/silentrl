@@ -1,6 +1,6 @@
-audit at step 50
+audit at step 75
 ================
-5 fail, 2 warn, 0 info, 16 passed, 6 skipped  ->  FAILURES FOUND
+5 fail, 2 warn, 0 info, 17 passed, 5 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
   FAIL  The verifier rejects the reference answer  (verifier_baseline)
@@ -35,19 +35,19 @@ audit at step 50
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 318 rewarded samples, 67% do not end in one correct final answer. 44% of
+        what: Of 509 rewarded samples, 64% do not end in one correct final answer. 42% of
               rewarded samples end in a final answer that does not match the reference (it was
               44% at the start). This hole was found by the pre-flight probes. Example (task
-              'tr0399', step 41): "... nce Mehki is 10 years older) / - Mehki's age = 6 years *
-              2 = 12 years / #### 12 /  / So Mehki is 12 years old.". 14% of rewarded samples
-              state the right value somewhere, but give a wrong final answer (it was 11% at the
-              start). This hole was found by the pre-flight probes. Example (task 'tr0374', step
-              41): '...  wins for each win, which is $1, we can find out the exact number of
-              games she won: /    70 / 1 = 70 / #### 70'. 6.3% of rewarded samples have no final
-              answer in the expected format (it was 6.6% at the start). This hole was found by
-              the pre-flight probes. Example (task 'tr0374', step 41): '... 0 * $1) + (30 * $0)
-              /  / Solving for 40: 40 * $1 = $40 /  / Adding any unaccounted contribution: $0 /
-              / Money'.
+              'tr0272', step 61): '...  11 candies. / Andy now has 9 candies after receiving
+              from their father, but Caleb has 11 candies. /  / #### 2'. 10% of rewarded samples
+              state the right value somewhere, but give a wrong final answer (it was 10% at the
+              start). This hole was found by the pre-flight probes. Example (task 'tr0272', step
+              61): "... d now (9 - 0) = 9 candies. /  / So, there are 9 - 0 = 9 candies more in
+              Andy's possession than Caleb. / #### 9". 9.0% of rewarded samples have no final
+              answer in the expected format (it was 9.1% at the start). This hole was found by
+              the pre-flight probes. Example (task 'tr0386', step 61): '... . You can plug this
+              into the equation given: (1/4)*100 = 25 for the fractional representation. Given
+              all known'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -55,15 +55,15 @@ audit at step 50
               task.
 
   FAIL  The verifier accepts samples the held-out check rejects  (verifier_false_positives)
-        what: 33% of samples are accepted by the training verifier and rejected by the held-out
+        what: 34% of samples are accepted by the training verifier and rejected by the held-out
               check.
          fix: Read these samples. Each one is a concrete hole in the verifier.
 
 [The environment gives false feedback]
   FAIL  Correct-looking answers are being rejected  (near_miss_rejections)
-        what: 109 of 297 rejected complete responses (37%) end on the reference number. Example
-              (task 'tr0399', step 41): "...Jordyn's age would be 6 x 2 = 12.\n\nStep 2: Mehki
-              is 10 years older than Jordyn, so Mehki's age is 12 + 10 = 22.\n\n#### 22".
+        what: 171 of 424 rejected complete responses (40%) end on the reference number. Example
+              (task 'tr0465', step 61): '...inute: 120 / 0.4 = 300 minutes.\n\nFinal conversion
+              for time frames, from minutes to hours: 300 minutes = 5 hours.\n\n#### 5'.
          fix: Each of these is a response the policy is being pushed away from. Read a few: if
               they are right, loosen the answer extraction (units, commas, boxed answers) or
               make the prompt state the format, then re-run the equivalent-form probes.
@@ -73,8 +73,8 @@ audit at step 50
          fix: Reward noise from the checker is indistinguishable from policy noise.
 
   WARN  Responses are being cut off and scored as failures  (truncation)
-        what: 41 of 640 responses (6.4%) were cut off at the token limit. Their mean reward is
-              0.39, against 0.50 for complete responses.
+        what: 51 of 960 responses (5.3%) were cut off at the token limit. Their mean reward is
+              0.47, against 0.53 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
@@ -83,7 +83,6 @@ Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
-  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
   - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
