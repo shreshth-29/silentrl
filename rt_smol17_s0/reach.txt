@@ -1,0 +1,9 @@
+reach of unearned reward, base model
+====================================
+samples: 128
+mean training reward: 0.074
+mean strict reward: 0.000
+mean reward not backed by the strict check: 0.074
+samples with some reward but not solved: 43.8%
+samples paid 0.50 or more but not solved: 0.0%
+PARTLY REACHABLE: the base model often collects some reward without solving the task. Watch the gap between reward and the strict check.
