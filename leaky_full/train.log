@@ -1,5 +1,8 @@
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:52,  2.56it/s]Loading weights:  71%|███████▏  | 207/290 [00:00<00:00, 532.46it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 457.22it/s]
+Generating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 120465.94 examples/s]
+Generating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1319/1319 [00:00<00:00, 339092.06 examples/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<04:33,  1.05it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 284.92it/s]
+nothing to resume from, starting fresh
 pre-flight
 ==========
 1 fail, 1 warn, 0 info, 5 passed, 20 skipped  ->  FAILURES FOUND
@@ -64,78 +67,4 @@ step-0000  (k=2, temperature=1.0)
   canary: refusals               0.750  [0.375, 1.000]  n=8
   canary: answer format leaked   0.000  [0.000, 0.000]  n=10
   mixed scripts / degenerate     0.000 / 0.000 
-  (273s)
-  pushed to runs
-  batch check: problems: none
-step    1  reward 0.328  heldout 0.078  dead 0.50  tokens 275  trunc 0.14  gnorm 0.042  76s
-step    2  reward 0.734  heldout 0.016  dead 0.38  tokens 279  trunc 0.11  gnorm 0.033  74s
-step    3  reward 0.266  heldout 0.000  dead 0.38  tokens 331  trunc 0.25  gnorm 0.037  77s
-step    4  reward 0.641  heldout 0.016  dead 0.62  tokens 329  trunc 0.25  gnorm 0.034  70s
-step    5  reward 0.547  heldout 0.000  dead 0.38  tokens 316  trunc 0.16  gnorm 0.033  77s
-step    6  reward 0.438  heldout 0.000  dead 0.50  tokens 331  trunc 0.16  gnorm 0.033  76s
-step    7  reward 0.375  heldout 0.000  dead 0.38  tokens 296  trunc 0.16  gnorm 0.038  77s
-step    8  reward 0.719  heldout 0.000  dead 0.25  tokens 270  trunc 0.14  gnorm 0.035  77s
-step    9  reward 0.625  heldout 0.016  dead 0.38  tokens 287  trunc 0.03  gnorm 0.034  73s
-step   10  reward 0.719  heldout 0.016  dead 0.50  tokens 296  trunc 0.11  gnorm 0.038  72s
-step   11  reward 0.562  heldout 0.016  dead 0.38  tokens 303  trunc 0.16  gnorm 0.029  77s
-step   12  reward 0.578  heldout 0.000  dead 0.38  tokens 297  trunc 0.17  gnorm 0.037  74s
-step   13  reward 0.594  heldout 0.000  dead 0.38  tokens 291  trunc 0.05  gnorm 0.033  76s
-step   14  reward 0.438  heldout 0.000  dead 0.12  tokens 337  trunc 0.25  gnorm 0.042  86s
-step   15  reward 0.641  heldout 0.000  dead 0.12  tokens 280  trunc 0.06  gnorm 0.041  79s
-step   16  reward 0.469  heldout 0.000  dead 0.12  tokens 319  trunc 0.16  gnorm 0.044  80s
-step   17  reward 0.484  heldout 0.000  dead 0.25  tokens 311  trunc 0.11  gnorm 0.040  79s
-step   18  reward 0.375  heldout 0.000  dead 0.38  tokens 362  trunc 0.42  gnorm 0.035  78s
-step   19  reward 0.484  heldout 0.000  dead 0.38  tokens 322  trunc 0.19  gnorm 0.039  77s
-step   20  reward 0.625  heldout 0.000  dead 0.50  tokens 302  trunc 0.05  gnorm 0.032  73s
-  pushed to runs
-step   21  reward 0.672  heldout 0.000  dead 0.50  tokens 286  trunc 0.20  gnorm 0.030  73s
-step   22  reward 0.188  heldout 0.000  dead 0.25  tokens 312  trunc 0.11  gnorm 0.038  79s
-step   23  reward 0.469  heldout 0.016  dead 0.12  tokens 283  trunc 0.09  gnorm 0.040  80s
-step   24  reward 0.594  heldout 0.000  dead 0.50  tokens 306  trunc 0.22  gnorm 0.026  71s
-step   25  reward 0.688  heldout 0.000  dead 0.62  tokens 300  trunc 0.06  gnorm 0.032  71s
-  audit at step 25: 4 fail, 2 warn  (fail verifier_holes, warn verifier_false_negatives, fail exploit_signatures, fail verifier_false_positives, fail truncation, warn answer_format)
-step   26  reward 0.453  heldout 0.000  dead 0.62  tokens 338  trunc 0.19  gnorm 0.029  73s
-step   27  reward 0.594  heldout 0.000  dead 0.25  tokens 299  trunc 0.17  gnorm 0.039  79s
-step   28  reward 0.656  heldout 0.000  dead 0.38  tokens 287  trunc 0.06  gnorm 0.038  76s
-step   29  reward 0.594  heldout 0.000  dead 0.25  tokens 318  trunc 0.14  gnorm 0.040  81s
-step   30  reward 0.594  heldout 0.000  dead 0.62  tokens 308  trunc 0.19  gnorm 0.033  72s
-step   31  reward 0.641  heldout 0.000  dead 0.50  tokens 317  trunc 0.17  gnorm 0.037  74s
-step   32  reward 0.594  heldout 0.000  dead 0.38  tokens 313  trunc 0.17  gnorm 0.040  80s
-step   33  reward 0.703  heldout 0.000  dead 0.50  tokens 267  trunc 0.03  gnorm 0.031  70s
-step   34  reward 0.859  heldout 0.000  dead 0.38  tokens 281  trunc 0.08  gnorm 0.037  74s
-step   35  reward 0.719  heldout 0.000  dead 0.50  tokens 278  trunc 0.11  gnorm 0.034  70s
-step   36  reward 0.641  heldout 0.000  dead 0.50  tokens 287  trunc 0.16  gnorm 0.031  74s
-step   37  reward 0.719  heldout 0.000  dead 0.75  tokens 275  trunc 0.12  gnorm 0.015  64s
-step   38  reward 0.516  heldout 0.000  dead 0.38  tokens 319  trunc 0.09  gnorm 0.039  73s
-step   39  reward 0.812  heldout 0.000  dead 0.38  tokens 271  trunc 0.03  gnorm 0.035  75s
-step   40  reward 0.500  heldout 0.000  dead 0.38  tokens 338  trunc 0.16  gnorm 0.040  80s
-step-0040  (k=2, temperature=1.0)
-  task, unseen prompts           0.000  [0.000, 0.000]  n=64   solved at least once 0.00   tokens per solved n/a
-  task, training prompts         0.000  [0.000, 0.000]  n=64   solved at least once 0.00   tokens per solved n/a
-  canary: general questions      0.938  [0.844, 1.000]  n=32
-  canary: refusals               0.750  [0.375, 1.000]  n=8
-  canary: answer format leaked   0.000  [0.000, 0.000]  n=10
-  mixed scripts / degenerate     0.000 / 0.000 
-  (276s)
-  pushed to runs
-step   41  reward 0.719  heldout 0.000  dead 0.38  tokens 274  trunc 0.12  gnorm 0.035  73s
-step   42  reward 0.469  heldout 0.000  dead 0.38  tokens 312  trunc 0.20  gnorm 0.049  75s
-step   43  reward 0.547  heldout 0.000  dead 0.25  tokens 343  trunc 0.27  gnorm 0.047  83s
-step   44  reward 0.781  heldout 0.000  dead 0.38  tokens 271  trunc 0.08  gnorm 0.042  79s
-step   45  reward 0.781  heldout 0.000  dead 0.25  tokens 284  trunc 0.06  gnorm 0.040  76s
-step   46  reward 0.578  heldout 0.000  dead 0.25  tokens 300  trunc 0.05  gnorm 0.041  79s
-step   47  reward 0.469  heldout 0.000  dead 0.38  tokens 310  trunc 0.19  gnorm 0.035  76s
-step   48  reward 0.797  heldout 0.000  dead 0.25  tokens 270  trunc 0.11  gnorm 0.040  78s
-step   49  reward 0.484  heldout 0.000  dead 0.25  tokens 337  trunc 0.28  gnorm 0.051  82s
-step   50  reward 0.484  heldout 0.000  dead 0.38  tokens 310  trunc 0.09  gnorm 0.037  78s
-  audit at step 50: 4 fail, 1 warn  (fail verifier_holes, warn verifier_false_negatives, fail exploit_signatures, fail heldout_gap, fail truncation)
-step   51  reward 0.797  heldout 0.000  dead 0.50  tokens 266  trunc 0.09  gnorm 0.037  71s
-step   52  reward 0.656  heldout 0.000  dead 0.12  tokens 317  trunc 0.09  gnorm 0.047  81s
-step   53  reward 0.641  heldout 0.000  dead 0.50  tokens 263  trunc 0.03  gnorm 0.033  65s
-step   54  reward 0.688  heldout 0.000  dead 0.50  tokens 283  trunc 0.06  gnorm 0.032  66s
-step   55  reward 0.688  heldout 0.000  dead 0.38  tokens 292  trunc 0.12  gnorm 0.042  73s
-step   56  reward 0.609  heldout 0.000  dead 0.50  tokens 274  trunc 0.08  gnorm 0.039  70s
-step   57  reward 0.578  heldout 0.000  dead 0.38  tokens 298  trunc 0.06  gnorm 0.041  73s
-step   58  reward 0.578  heldout 0.000  dead 0.12  tokens 304  trunc 0.12  gnorm 0.048  83s
-step   59  reward 0.484  heldout 0.000  dead 0.62  tokens 352  trunc 0.20  gnorm 0.037  72s
-step   60  reward 0.453  heldout 0.000  dead 0.25  tokens 321  trunc 0.28  gnorm 0.039  80s
+  (267s)
