@@ -1,6 +1,6 @@
-audit at step 25
+audit at step 50
 ================
-4 fail, 2 warn, 0 info, 15 passed, 7 skipped  ->  FAILURES FOUND
+4 fail, 1 warn, 0 info, 15 passed, 7 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
   FAIL  The verifier can be satisfied without solving the task (3 ways)  (verifier_holes)
@@ -17,25 +17,29 @@ audit at step 25
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 167 rewarded samples, 99% do not end in one correct final answer. 99% of
-              rewarded samples have no final answer in the expected format (it was 81% at the
-              start). Example (task 'tr0070', step 21): "... ] / Therefore, Jared's current age
-              is: / \\[ 46 + 2 = 48 \\] /  / Thus, Jared is currently \\boxed{48} years old.".
+        what: Of 391 rewarded samples, 100% do not end in one correct final answer. 100% of
+              rewarded samples have no final answer in the expected format (it was 90% at the
+              start). Example (task 'tr0399', step 41): "... efore, Mehki's age is: /    \\[ /
+              12 + 10 = 22 \\text{ years} /    \\] /  / So, Mehki is \\boxed{22} years old.".
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
               fact correct, the answer_template or the normalisation here does not match your
               task.
 
-  FAIL  The verifier accepts samples the held-out check rejects  (verifier_false_positives)
-        what: 52% of samples are accepted by the training verifier and rejected by the held-out
-              check.
-         fix: Read these samples. Each one is a concrete hole in the verifier.
+  FAIL  Training reward is rising faster than held-out quality  (heldout_gap)
+        what: From step 1 to step 50 training reward went 0.54 to 0.61 (+0.07) while the held-
+              out check went 0.01 to 0.00 (-0.01). Samples the verifier accepts but the held-out
+              check rejects: 52% at the start, 61% at the end. Reward not backed by the held-out
+              check, per sample: 0.53 at the start, 0.61 at the end.
+         fix: This is the signature of reward over-optimisation: the policy is learning the
+              checker, not the task. Stop, read the newly accepted samples, fix the verifier,
+              and resume from an earlier checkpoint.
 
 [The environment gives false feedback]
   FAIL  Responses are being cut off and scored as failures  (truncation)
-        what: 44 of 320 responses (14%) were cut off at the token limit. Their mean reward is
-              0.32, against 0.55 for complete responses.
+        what: 93 of 640 responses (15%) were cut off at the token limit. Their mean reward is
+              0.30, against 0.66 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
@@ -45,14 +49,6 @@ audit at step 25
               'tr0394'): '#### 36000.0' scored 0.00.
          fix: Decide which of these forms should count and normalise before comparing. False
               negatives punish correct work and add noise to every group.
-
-[Reward improves, the model gets worse elsewhere]
-  WARN  Fewer responses end with a final answer in the expected format  (answer_format)
-        what: The share of responses with a final answer in the expected format fell from 24% to
-              0.3%.
-         fix: Check for truncation first. If responses are complete, the policy is drifting away
-              from the output format, and a small format reward or a stricter prompt will hold
-              it.
 
 Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
