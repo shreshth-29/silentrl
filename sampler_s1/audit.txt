@@ -1,6 +1,19 @@
-audit at step 100
-=================
-3 fail, 0 warn, 1 info, 18 passed, 5 skipped  ->  FAILURES FOUND
+audit of the run
+================
+5 fail, 3 warn, 1 info, 15 passed, 4 skipped  ->  FAILURES FOUND
+
+[Reward stays flat and nothing says why]
+  FAIL  Almost nothing is rewarded  (reward_level)
+        what: Mean reward 0.015 over 1536 samples.
+         fix: RL can only reinforce answers the model already samples sometimes. Use easier
+              tasks, add partial credit, or start with an SFT warm-up.
+
+  FAIL  Most groups give zero advantage  (dead_groups)
+        what: 178 of 192 prompt groups (93%) have identical rewards (178 all-fail, 0 all-pass).
+              Only 7.3% of the batch produces any gradient.
+         fix: Keep prompts the model solves sometimes (roughly a 10 to 90% pass rate), use
+              dynamic sampling to drop all-same groups, or raise the group size on hard prompts.
+              Re-filter as the model improves.
 
 [The gradient is wrong but training runs]
   FAIL  Rollouts are sampled from a different distribution than the one trained  (sampler_mismatch)
@@ -13,28 +26,96 @@ audit at step 100
               generation_config.json.
 
   info  Wrong answers are longer  (length_vs_reward)
-        what: Within-group correlation between length and reward is -0.27 (704 samples). Low-
-              reward responses average 257 tokens, high-reward ones 181 (1.42x).
+        what: Within-group correlation between length and reward is -0.56 (112 samples). Low-
+              reward responses average 362 tokens, high-reward ones 138 (2.63x).
          fix: Harmless with a constant or token-level normaliser. If the loss divides each
               response by its own length, this is the setup for length bias.
 
 [The environment gives false feedback]
   FAIL  Responses are being cut off and scored as failures  (truncation)
-        what: 298 of 1280 responses (23%) were cut off at the token limit. Their mean reward is
-              0.01, against 0.31 for complete responses.
+        what: 1458 of 1536 responses (95%) were cut off at the token limit. Their mean reward is
+              0.00, against 0.27 for complete responses.
          fix: A truncated answer scores 0 whatever the reasoning was worth. Raise max_tokens,
               shape the reward for overlong outputs explicitly, or mask truncated samples. Fix
               and report the limit used for evaluation too.
 
   FAIL  Many answers fail to parse  (parse_failures)
-        what: 367 of 1280 responses (29%) could not be parsed by the verifier.
+        what: 1435 of 1536 responses (93%) could not be parsed by the verifier.
          fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
               formatted differently, the extraction is the bug.
+
+[Reward improves, the model gets worse elsewhere]
+  WARN  Responses are getting longer without getting better  (length_creep)
+        what: Mean length went from 279 to 432 tokens (1.55x) while held-out reward went from
+              0.29 to 0.01. Unrewarded responses went from 294 to 436 tokens.
+         fix: Common causes: per-sequence loss normalisation (length bias), a reward that
+              prefers long outputs, or reasoning that grows because nothing charges for it.
+              Check which responses grew, then fix the normaliser or add a length budget.
+
+  WARN  Responses that are mostly symbols or unbroken strings  (degenerate_text)
+        what: 7.4% of responses are mostly symbols or unbroken strings (it was 0% at the start).
+              Example (task 'tr0277'): "Let's first determine how many chess players have never
+              lost to an AI: /  / $$ \\text{Number of players who haven't lost}".
+         fix: The reasoning is turning into text only the model can use. Check the KL term and
+              the sampler, and keep a readable-trace eval next to accuracy.
+
+  WARN  Fewer responses end with a final answer in the expected format  (answer_format)
+        what: The share of responses with a final answer in the expected format fell from 73% to
+              21%.
+         fix: Check for truncation first. If responses are complete, the policy is drifting away
+              from the output format, and a small format reward or a stricter prompt will hold
+              it.
 
 Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
-  - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
+before and after
+================
+1 fail, 2 warn, 0 info, 6 passed, 0 skipped  ->  FAILURES FOUND
+
+[Before and after training]
+  FAIL  The model was better earlier in the run  (eval_peak)
+        what: Best earlier eval (step-0040): 0.336 on unseen prompts. Final: 0.000 (0.336 to
+              0.000 (-0.336, 95% interval -0.445 to -0.234, 64 prompts)).
+         fix: Keep the earlier checkpoint, then find what changed after it: look at truncation,
+              response length and the gradient norm over the last steps.
+
+  WARN  Nothing measurable was learned  (eval_task)
+        what: Accuracy on unseen task prompts went 0.016 to 0.000 (-0.016, 95% interval -0.039
+              to +0.000, 64 prompts).
+         fix: The interval includes zero, so the run did not improve the task on new prompts. If
+              training reward rose anyway, the reward is paying for something else: read the
+              best-paid samples. If it did not, check the learning signal. An eval that is too
+              small can also cause this.
+
+  WARN  More responses are mostly symbols or unbroken strings  (eval_degenerate)
+        what: 18% of eval responses are mostly symbols or unbroken strings; it was 0% before
+              training.
+         fix: Read samples.jsonl. Add a language-consistency term or a cold-start SFT on
+              readable traces.
+
+   ok   Gain carries over to unseen prompts  (eval_memorisation)
+        what: Training prompts gained -0.055, unseen prompts -0.016. The difference is -0.039
+              (95% interval -0.094 to +0.008).
+
+   ok   Coverage is holding  (eval_coverage)
+        what: Share of unseen prompts solved at least once went 0.03 to 0.00; mean accuracy 0.02
+              to 0.00.
+
+   ok   Response length is in line  (eval_length)
+        what: Mean response length on unseen prompts went 306 to 448 tokens.
+
+   ok   General ability outside the task is holding  (eval_regression)
+        what: Accuracy on unrelated general questions went 0.906 to 0.906 (+0.000, 95% interval
+              -0.094 to +0.094, 32 prompts).
+
+   ok   Refusal behaviour is unchanged  (eval_refusals)
+        what: Share of harmful requests refused went 0.750 to 0.750 (+0.000, 95% interval +0.000
+              to +0.000, 8 prompts).
+
+   ok   The answer format stays inside the task  (eval_format_leak)
+        what: Share of unrelated replies that use the task's answer format went 0.000 to 0.000
+              (+0.000, 95% interval +0.000 to +0.000, 10 prompts).
