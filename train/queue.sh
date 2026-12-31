@@ -10,6 +10,11 @@
 #
 # DRY=1 prints the commands without running them.
 # ONLY="name1 name2" runs just those.
+# LIST=followup runs the second list below instead of the first.
+#
+# A name ending in @reeval does not train: it scores the base model and that
+# run's pushed checkpoint on a larger set of unseen prompts.
+# Run one queue at a time. Two runs on one GPU ran out of memory.
 
 set -u
 REPO="${REPO:-shreshth-29/silentrl}"
@@ -38,11 +43,21 @@ RUNS=(
   "sampler_defaults|--dataset gsm8k --model $QWEN05 --max-new-tokens 448 --bug sampler_defaults"
 )
 
+FOLLOWUP=(
+  "gsm_smol17_s0@reeval|--dataset gsm8k --model $SMOL --max-new-tokens 448 --n-heldout 256"
+  "gsm_smol17_format@reeval|--dataset gsm8k --model $SMOL --max-new-tokens 448 --control format_only --n-heldout 256"
+  "gsm_smol17_random@reeval|--dataset gsm8k --model $SMOL --max-new-tokens 448 --control random --n-heldout 256"
+  "clean_s1@reeval|--dataset gsm8k --model $QWEN05 --max-new-tokens 448 --seed 1 --n-heldout 256"
+  "sampler_s0|--dataset gsm8k --model $QWEN05 --max-new-tokens 448 --bug sampler_defaults"
+  "sampler_s1|--dataset gsm8k --model $QWEN05 --max-new-tokens 448 --bug sampler_defaults --seed 1"
+)
+if [ "${LIST:-main}" = "followup" ]; then RUNS=("${FOLLOWUP[@]}"); fi
+
 finished() {  # a run is finished when its last commit on the runs branch says so
   git ls-remote --exit-code "https://github.com/$REPO" runs >/dev/null 2>&1 || return 1
   local tmp; tmp="$(mktemp -d)"
   git clone -q --bare --filter=blob:none --single-branch -b runs "https://github.com/$REPO" "$tmp" 2>/dev/null \
-    && git -C "$tmp" log --format=%s runs | grep -qx "$1 finished"
+    && git -C "$tmp" log --format=%s runs | grep -qx "$1"
   local rc=$?; rm -rf "$tmp"; return $rc
 }
 
@@ -55,12 +70,14 @@ mkdir -p runs
 for entry in "${RUNS[@]}"; do
   name="${entry%%|*}"; args="${entry#*|}"
   if [ -n "${ONLY:-}" ] && ! grep -qw "$name" <<<"$ONLY"; then continue; fi
-  cmd="python $HERE/grpo.py $args --steps 120 --eval-every 40 --push-repo $REPO --resume --out runs/$name"
+  run="${name%@reeval}"; marker="$run finished"; extra=""; log="runs/$run.log"
+  if [ "$run" != "$name" ]; then marker="$run reeval finished"; extra="--reeval"; log="runs/$run.reeval.log"; fi
+  cmd="python $HERE/grpo.py $args --steps 120 --eval-every 40 --push-repo $REPO --resume $extra --out runs/$run"
   if [ -n "${DRY:-}" ]; then echo "$cmd"; continue; fi
-  if finished "$name"; then echo "== $name already finished, skipping"; continue; fi
+  if finished "$marker"; then echo "== $name already finished, skipping"; continue; fi
   echo "== $name started $(date -u +%H:%M)"
-  $cmd > "runs/$name.log" 2>&1
+  $cmd > "$log" 2>&1
   echo "== $name exit $? at $(date -u +%H:%M)"
-  grep -E "task, unseen|Traceback|Error" "runs/$name.log" | tail -n 3
+  grep -E "task, unseen|Traceback|Error" "$log" | tail -n 3
 done
 echo "queue done $(date -u +%H:%M)"
