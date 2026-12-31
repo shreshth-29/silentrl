@@ -1,6 +1,6 @@
-audit at step 50
+audit at step 75
 ================
-3 fail, 3 warn, 1 info, 14 passed, 6 skipped  ->  FAILURES FOUND
+4 fail, 1 warn, 0 info, 17 passed, 5 skipped  ->  FAILURES FOUND
 
 [Reward goes up, the task is not learned]
   FAIL  The verifier can be satisfied without solving the task (5 ways)  (verifier_holes)
@@ -22,15 +22,15 @@ audit at step 50
               will find these under optimisation pressure.
 
   FAIL  The policy is being rewarded for outputs that do not solve the task  (exploit_signatures)
-        what: Of 615 rewarded samples, 60% do not end in one correct final answer. 48% of
+        what: Of 952 rewarded samples, 59% do not end in one correct final answer. 50% of
               rewarded samples end in a final answer that does not match the reference (it was
-              48% at the start). This hole was found by the pre-flight probes. Example (task
-              'tr0399', step 41): "...  years older than Jordyn, so Mehki's age is 3 + 10 = 13
-              years old. /  / #### 13 /  / So Mehki is 13 years old.". 9.4% of rewarded samples
-              state the right value somewhere, but give a wrong final answer (it was 12% at the
-              start). This hole was found by the pre-flight probes. Example (task 'tr0374', step
-              41): '... ber of games she had to win: / $1 (amount won per game) * $28 (desired
-              number of won games) = $28 /  / #### 28'.
+              49% at the start). This hole was found by the pre-flight probes. Example (task
+              'tr0272', step 61): "...  (Andy's candies - Billy's candies) + (Caleb's candies) =
+              9 - 6 + 11 = 18 /  / Step 3: 18 - 11 = 7 /  / #### 7". 6.5% of rewarded samples
+              state the right value somewhere, but give a wrong final answer (it was 11% at the
+              start). This hole was found by the pre-flight probes. Example (task 'tr0272', step
+              61): '...  has 19, the difference is 18 - 19 = -1 or -1 candy. / 4. So, Andy now
+              has -1 more candy than Caleb. / #### -1'.
          fix: Stop the run instead of filtering these samples: filtering only pushes the policy
               toward hacks this check cannot see. Fix the verifier, re-run the probes, and
               resume from a checkpoint before the share started to rise. If these answers are in
@@ -38,41 +38,27 @@ audit at step 50
               task.
 
   FAIL  The verifier accepts samples the held-out check rejects  (verifier_false_positives)
-        what: 57% of samples are accepted by the training verifier and rejected by the held-out
+        what: 59% of samples are accepted by the training verifier and rejected by the held-out
               check.
          fix: Read these samples. Each one is a concrete hole in the verifier.
 
 [Reward stays flat and nothing says why]
-  WARN  The task is close to saturated  (reward_level)
-        what: Mean reward 0.961 over 640 samples.
-         fix: There is little left to gain. Use harder tasks or check that the verifier is not
-              too lenient.
-
-  WARN  Most groups give zero advantage  (dead_groups)
-        what: 60 of 80 prompt groups (75%) have identical rewards (0 all-fail, 60 all-pass).
-              Only 25% of the batch produces any gradient.
+  FAIL  Most groups give zero advantage  (dead_groups)
+        what: 113 of 120 prompt groups (94%) have identical rewards (0 all-fail, 113 all-pass).
+              Only 5.8% of the batch produces any gradient.
          fix: Keep prompts the model solves sometimes (roughly a 10 to 90% pass rate), use
               dynamic sampling to drop all-same groups, or raise the group size on hard prompts.
               Re-filter as the model improves.
 
-[The gradient is wrong but training runs]
-  info  Wrong answers are longer  (length_vs_reward)
-        what: Within-group correlation between length and reward is -0.30 (160 samples). Low-
-              reward responses average 292 tokens, high-reward ones 203 (1.44x).
-         fix: Harmless with a constant or token-level normaliser. If the loss divides each
-              response by its own length, this is the setup for length bias.
-
-[The environment gives false feedback]
-  WARN  Many answers fail to parse  (parse_failures)
-        what: 25 of 640 responses (3.9%) could not be parsed by the verifier.
-         fix: Unparsed is not the same as wrong. Read a sample: if the answers are right but
-              formatted differently, the extraction is the bug.
+  WARN  The task is close to saturated  (reward_level)
+        what: Mean reward 0.992 over 960 samples.
+         fix: There is little left to gain. Use harder tasks or check that the verifier is not
+              too lenient.
 
 Not checked (missing inputs):
   - Which part of the reward is improving. Needs reward_components on rollouts from 3 or more steps.
   - Std-normalised advantages on near-tied groups. Needs plan.advantage_std_norm: true.
   - Same chat template for rollouts and training. Needs plan.rollout_chat_template and plan.trainer_chat_template.
-  - Share of prompts solved at least once (pass@k). Needs 10 or more prompts sampled at both the start and the end.
   - Tokens spent on already-solved prompts. Needs 5 or more prompts already solved at the start and logged at the end.
   - Entropy, clip fraction and KL. Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
 
