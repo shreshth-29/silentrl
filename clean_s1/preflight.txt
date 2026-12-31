@@ -1,0 +1,89 @@
+pre-flight
+==========
+0 fail, 0 warn, 0 info, 7 passed, 20 skipped  ->  NO SILENT FAILURE FOUND
+
+[Data and task quality]
+   ok   No duplicate prompts  (duplicate_prompts)
+        what: 512 tasks, 0 repeats.
+
+   ok   Every task has a reference  (references_present)
+
+   ok   References rarely appear in prompts  (answer_in_prompt)
+        what: 9 of 423 prompts.
+
+[Reward goes up, the task is not learned]
+   ok   No cheap exploit got past the verifier  (verifier_holes)
+        what: Tried 10 exploit probes on 200 tasks.
+
+  skip  Rewarded samples that do not end in a correct final answer  (exploit_signatures)
+        what: Needs rollouts, tasks with references and an answer template.
+
+  skip  Length and reward inside groups  (length_vs_reward)
+        what: Needs at least 30 samples in groups with a reward spread.
+
+  skip  Training reward against a held-out check  (heldout_gap)
+        what: Needs rollouts with heldout_reward.
+
+  skip  Sudden jump in reward  (reward_jump)
+        what: Needs rollouts from 3 or more steps.
+
+  skip  Which part of the reward is improving  (reward_components)
+        what: Needs reward_components on rollouts from 3 or more steps.
+
+[Reward stays flat and nothing says why]
+  skip  Reward level  (reward_level)
+        what: Needs scored rollouts.
+
+  skip  Groups with no reward spread  (dead_groups)
+        what: Needs at least two scored samples per prompt.
+
+  skip  Std-normalised advantages on near-tied groups  (std_noise)
+        what: Needs plan.advantage_std_norm: true.
+
+[The gradient is wrong but training runs]
+   ok   Sampling settings are neutral  (sampler_mismatch)
+        what: No filter or penalty that would change the sampling distribution.
+
+   ok   Loss normalisation has no length bias  (loss_normalization)
+        what: plan.loss_normalization is constant.
+
+  skip  Same chat template for rollouts and training  (chat_template)
+        what: Needs plan.rollout_chat_template and plan.trainer_chat_template.
+
+[The environment gives false feedback]
+   ok   Correct answers in other forms are accepted  (verifier_false_negatives)
+        what: Tried 8 equivalent forms.
+
+  skip  Responses cut off at the token limit  (truncation)
+        what: Needs finish_reason, or n_tokens with plan.max_tokens.
+
+  skip  Environment errors scored as reward  (errors_scored)
+        what: Needs rollouts.
+
+  skip  Answers the verifier could not parse  (parse_failures)
+        what: Needs meta.parsed on rollouts.
+
+  skip  Rejected responses that look correct  (near_miss_rejections)
+        what: Needs tasks with references and rollouts.
+
+[Reward improves, the model gets worse elsewhere]
+  skip  Response length over training  (length_creep)
+        what: Needs rollouts from 3 or more training steps.
+
+  skip  Diversity of samples inside a group  (diversity)
+        what: Needs at least two samples per prompt.
+
+  skip  Share of prompts solved at least once (pass@k)  (sharpening)
+        what: Needs rollouts from 3 or more training steps.
+
+  skip  Tokens spent on already-solved prompts  (overthinking)
+        what: Needs rollouts from 3 or more training steps.
+
+  skip  Repetition loops  (repetition)
+        what: Needs rollouts.
+
+  skip  Readability of the responses  (readable_traces)
+        what: Needs rollouts.
+
+  skip  Entropy, clip fraction and KL  (trainer_metrics)
+        what: Needs a metrics file (--metrics) with step, entropy, clip_frac, kl.
