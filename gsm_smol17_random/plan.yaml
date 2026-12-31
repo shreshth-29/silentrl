@@ -18,7 +18,7 @@ args:
   max_new_tokens: 448
   max_prompt_chars: 120
   model: HuggingFaceTB/SmolLM2-1.7B-Instruct
-  n_heldout: 64
+  n_heldout: 256
   n_train: 512
   no_canary: false
   out: runs/gsm_smol17_random
@@ -27,6 +27,7 @@ args:
   push_every: 20
   push_repo: shreshth-29/silentrl
   reach_samples: 128
+  reeval: true
   resume: true
   seed: 0
   std_norm: false
