@@ -2,7 +2,7 @@
 
 A tool that finds the ways RL fine-tuning of a language model goes wrong without crashing.
 
-When you train a model with RL (for example GRPO with a reward function that checks answers), a broken run usually looks fine. The loss is finite, the reward curve moves, and the problem only shows up hours later or when someone reads the outputs. The reward function might pay for wrong answers. Answers might get cut off at the token limit and be scored as wrong. The sampling settings might not match what the training code assumes. silentrl puts the checks for these problems in one place, and runs them before, during and after training.
+When you train a model with RL (for example GRPO with a reward function that checks answers), a broken run usually looks fine. The loss is finite, the reward curve moves, and the problem only shows up hours later or when someone reads the outputs. The reward function might reward wrong answers. Answers might get cut off at the token limit and be scored as wrong. The sampling settings might not match what the training code assumes. silentrl puts the checks for these problems in one place, and runs them before, during and after training.
 
 The full write-up, with the design and all the results, is here: [silentrl on my site](https://shreshth-29.github.io/projects/silentrl.html).
 
@@ -52,7 +52,7 @@ silentrl audit examples/arithmetic/sample_rollouts.jsonl \
     --verifier examples/arithmetic/verifier_leaky.py
 ```
 
-The pre-flight report will fail, because `verifier_leaky.py` pays for an answer that merely mentions the right number somewhere. Point the config at `verifier_strict.py` instead and that check passes.
+The pre-flight report will fail, because `verifier_leaky.py` gives full reward to an answer that merely mentions the right number somewhere. Point the config at `verifier_strict.py` instead and that check passes.
 
 ## Use it with your own run
 
